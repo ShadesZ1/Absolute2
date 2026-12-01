@@ -1,0 +1,119 @@
+    SharedDemonKing = safeRequireShared("Demon_King")
+    SharedRangeStats = safeRequireShared("Range_Stats")
+
+    local catalogChanged = false
+
+    if SharedMaps then
+        for mapName, mapInfo in pairs(SharedMaps) do
+            if type(mapInfo) == "table" and not WorldData[mapName] then
+                table.insert(WorldOrder, mapName)
+                WorldData[mapName] = {
+                    Index = mapInfo.Index or 50,
+                    Price = mapInfo.Price or "0",
+                    Enemies = {},
+                }
+                Config.SelectedMobs[mapName] = Config.SelectedMobs[mapName] or {}
+                catalogChanged = true
+            end
+        end
+    end
+
+    if SharedEnemies then
+        for worldName, mobTable in pairs(SharedEnemies) do
+            if type(mobTable) == "table" and WorldData[worldName] then
+                local existing = {}
+                for _, e in ipairs(WorldData[worldName].Enemies) do
+                    existing[e.Id] = true
+                end
+                for mobId, mobInfo in pairs(mobTable) do
+                    if type(mobInfo) == "table" and not existing[mobId] then
+                        table.insert(WorldData[worldName].Enemies, {
+                            Id = mobId,
+                            Name = (mobInfo.Name or mobId) .. " (" .. (mobInfo.Difficult or "Mob") .. ")",
+                            Tier = mobInfo.Difficult or "Easy",
+                        })
+                        Config.SelectedMobs[worldName] = Config.SelectedMobs[worldName] or {}
+                        if Config.SelectedMobs[worldName][mobId] == nil then
+                            Config.SelectedMobs[worldName][mobId] = false
+                        end
+                        catalogChanged = true
+                    end
+                end
+            end
+        end
+    end
+
+    if SharedRaid and SharedRaid.Raids then
+        for raidId, info in pairs(SharedRaid.Raids) do
+            if type(info) == "table" and not RaidCatalog[raidId] then
+                local bosses = {}
+                if info.Boss then bosses[info.Boss] = true end
+                if info.Final_Boss then bosses[info.Final_Boss] = true end
+                RaidCatalog[raidId] = {
+                    Id = raidId,
+                    Display = info.Display or raidId,
+                    Key = info.Entry_Item,
+                    KeyName = info.Entry_Item or "Key",
+                    CreatorPaysOnly = info.Creator_Pays_Only == true,
+                    Boss = info.Final_Boss or info.Boss or "Boss",
+                    Bosses = bosses,
+                }
+                catalogChanged = true
+            end
+        end
+    end
+
+    if catalogChanged then
+        pcall(function()
+            rebuildWorldDropdown(WorldOrder)
+            rebuildMobChecklist(Config.SelectedWorld)
+            buildRaidSelectToggles()
+            buildTPButtons()
+        end)
+    end
+end)
+
+--// Live UI Telemetry Updater
+task.spawn(function()
+    while Running do
+        StatusPillText.Text = string.format("%s  •  %s", StatusState.ActiveActivity, StatusState.TargetName)
+        StatusDot.BackgroundColor3 = Config.MasterPaused and COLORS.yellow or COLORS.green
+
+        local hbText = isHeianBossActive() and "ALIVE" or "Inactive"
+        local dkText = isDemonKingActive() and "OPEN" or "Closed"
+        DashInfoLbl.Text = string.format(
+            "World: %s   |   Mode: %s   |   Drops Collected: %d\nActivity: %s   |   Target: %s\nHeian Boss: %s   |   Demon King: %s   |   StationKeys: %d",
+            tostring(StatusState.CurrentWorld),
+            tostring(StatusState.CurrentMode),
+            StatusState.DropsCollected,
+            tostring(StatusState.ActiveActivity),
+            tostring(StatusState.TargetName),
+            hbText,
+            dkText,
+            getInventoryCount("StationKey")
+        )
+
+        local roomsFolder = getRaidRoomsFolder()
+        if roomsFolder then
+            local lines = {}
+            for _, rm in ipairs(roomsFolder:GetChildren()) do
+                local st = rm:GetAttribute("Status")
+                if st == "Queue" then
+                    table.insert(lines, string.format("• %s | @%s | %ds | %s players",
+                        tostring(rm:GetAttribute("Raid")),
+                        tostring(rm:GetAttribute("OwnerName") or "?"),
+                        tonumber(rm:GetAttribute("Timer")) or 0,
+                        tostring(rm:GetAttribute("Players") or 1)
+                    ))
+                end
+            end
+            LiveRoomsLbl.Text = #lines > 0 and table.concat(lines, "\n") or "No open Raid queue rooms right now."
+        end
+
+        task.wait(0.5)
+    end
+end)
+
+if Config.FPSBoost then applyFPSBoost(true) end
+if Config.Disable3DRendering then pcall(function() RunService:Set3dRenderingEnabled(false) end) end
+notify("Absolute Hub v2.0", isCompact and "Mobile UI ready! Tap '✦ HUB' pill to hide/show." or ("Loaded! Press " .. (Config.UIKeybind or "RightShift") .. " to toggle UI."), COLORS.purpleSoft)
