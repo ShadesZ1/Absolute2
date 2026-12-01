@@ -1,0 +1,2946 @@
+--[[
+    ============================================================================
+       ABSOLUTE HUB v2.0 — Complete Automation & UX/UI Suite
+       Built specifically from Paradise / Shadow-style Game Architecture
+    ============================================================================
+    Features:
+      - Auto Join Jujutsu Raid & All Raids (Solo City, Ninja Village, Jujutsu High)
+      - Auto Farm Inside Raid (Smart Barrier Handling, Room Bypass, Boss Priority)
+      - Auto Farm All Worlds (All 9 Worlds + Infinite Castle + Lobby) with Warp & Attack
+      - Full Priority System (Activity Priority Queue, Target Priority, Raid Priority)
+      - All Gamemodes (Time Trial, Tower, Invasion/Defense, Global Boss, Heian Boss, Demon King)
+      - All QoL Systems (Auto Drops, Quests, Claims, Potions, Ranks, Merchants, Stars, Best Team)
+      - Custom Glassmorphic UX/UI with ON/OFF Toggles for Every Single System
+      - Config Save / Load & Anti-AFK & FPS Booster
+]]
+
+if not game:IsLoaded() then
+    game.Loaded:Wait()
+end
+
+--// Services
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
+local Lighting = game:GetService("Lighting")
+local CollectionService = game:GetService("CollectionService")
+local VirtualUser = game:GetService("VirtualUser")
+
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+--// Cleanup existing instance on re-execution
+local CORE_UI_NAME = "AbsoluteHub_ScreenGui"
+pcall(function()
+    if getgenv and getgenv().AbsoluteHubCleanup then
+        getgenv().AbsoluteHubCleanup()
+    end
+end)
+local function destroyExistingUI(parent)
+    if not parent then return end
+    local old = parent:FindFirstChild(CORE_UI_NAME)
+    if old then old:Destroy() end
+end
+pcall(function()
+    if gethui then destroyExistingUI(gethui()) end
+end)
+pcall(function()
+    destroyExistingUI(game:GetService("CoreGui"))
+end)
+destroyExistingUI(PlayerGui)
+
+--// Game References & Safe Client Hook
+local Remotes = ReplicatedStorage:WaitForChild("Remotes", 15)
+local Bridge = Remotes and Remotes:WaitForChild("Bridge", 15)
+local GamemodesFolder = ReplicatedStorage:FindFirstChild("Gamemodes")
+local SharedFolder = ReplicatedStorage:FindFirstChild("Shared")
+
+local ParadiseClient = nil
+pcall(function()
+    local ps = LocalPlayer:FindFirstChild("PlayerScripts")
+    local pc = ps and ps:FindFirstChild("Paradise_Client")
+    if pc and require then
+        ParadiseClient = require(pc)
+    end
+end)
+
+local function safeRequireShared(name)
+    if ParadiseClient and ParadiseClient.Shared and ParadiseClient.Shared[name] then
+        return ParadiseClient.Shared[name]
+    end
+    if SharedFolder then
+        local mod = SharedFolder:FindFirstChild(name)
+        if mod then
+            local ok, res = pcall(require, mod)
+            if ok and type(res) == "table" then
+                return res
+            end
+        end
+    end
+    return nil
+end
+
+local SharedMaps = safeRequireShared("Maps")
+local SharedEnemies = safeRequireShared("Enemies")
+local SharedRaid = safeRequireShared("Raid")
+local SharedQuestData = safeRequireShared("Quest_Data")
+local SharedQuestUtils = safeRequireShared("Quest_Utils")
+local SharedGlobalBoss = safeRequireShared("Global_Boss")
+local SharedHeianBoss = safeRequireShared("Heian_Boss")
+local SharedDefense = safeRequireShared("Defense")
+local SharedTrialDiff = safeRequireShared("Trial_Difficulties")
+local SharedMerchant = safeRequireShared("Merchant")
+local SharedSlayerMerchant = safeRequireShared("Slayer_Merchant")
+local SharedStars = safeRequireShared("Stars")
+local SharedDemonKing = safeRequireShared("Demon_King")
+local SharedRangeStats = safeRequireShared("Range_Stats")
+
+--// Complete World & Enemy Catalog (Verified from ReplicatedStorage.Shared)
+local WorldOrder = {
+    "Solo City",
+    "Ninja Village",
+    "Dragon World",
+    "Marine Island",
+    "Shinigami World",
+    "Slayer Island",
+    "Tokyo City",
+    "Jujutsu High",
+    "Hunter Island",
+    "Infinite Castle",
+    "Lobby",
+}
+
+local WorldData = {
+    ["Solo City"] = {
+        Index = 1, Price = "0", QuestNpc = "SoloCityQuestGiver", SecretNpc = "SoloCitySecretMission",
+        GlobalBoss = "Andares",
+        Enemies = {
+            {Id = "Ant", Name = "Ant (Easy)", Tier = "Easy"},
+            {Id = "Kangi", Name = "Kangi (Medium)", Tier = "Medium"},
+            {Id = "Tuski", Name = "Tuski (Hard)", Tier = "Hard"},
+            {Id = "Igros", Name = "Igros (Impossible)", Tier = "Impossible"},
+            {Id = "AntiKingi", Name = "Anti Kingi (Boss)", Tier = "Boss"},
+            {Id = "Sung", Name = "Sung (Secret Boss)", Tier = "Secret Boss"},
+            {Id = "Andares", Name = "Andares (Global Boss)", Tier = "Global Boss"},
+        },
+    },
+    ["Ninja Village"] = {
+        Index = 2, Price = "25K", QuestNpc = "NinjaVillageQuestGiver", SecretNpc = "NinjaVillageSecretMission",
+        GlobalBoss = "Kaguia",
+        Enemies = {
+            {Id = "Zabuze", Name = "Zabuze (Easy)", Tier = "Easy"},
+            {Id = "Hedan", Name = "Hedan (Medium)", Tier = "Medium"},
+            {Id = "Sasore", Name = "Sasore (Hard)", Tier = "Hard"},
+            {Id = "Paim", Name = "Paim (Impossible)", Tier = "Impossible"},
+            {Id = "Orochemaro", Name = "Orochemaro (Boss)", Tier = "Boss"},
+            {Id = "Madare", Name = "Madare (Secret Boss)", Tier = "Secret Boss"},
+            {Id = "Kaguia", Name = "Kaguia (Global Boss)", Tier = "Global Boss"},
+        },
+    },
+    ["Dragon World"] = {
+        Index = 3, Price = "625K", QuestNpc = "DragonWorldQuestGiver", SecretNpc = "DragonWorldSecretMission",
+        GlobalBoss = "Biluxis",
+        Enemies = {
+            {Id = "Gran", Name = "Gran (Easy)", Tier = "Easy"},
+            {Id = "Boo", Name = "Boo (Medium)", Tier = "Medium"},
+            {Id = "GokoBlack", Name = "Goko Black (Hard)", Tier = "Hard"},
+            {Id = "Frieza", Name = "Frieza (Impossible)", Tier = "Impossible"},
+            {Id = "Jeren", Name = "Jeren (Boss)", Tier = "Boss"},
+            {Id = "Brole", Name = "Brole (Secret Boss)", Tier = "Secret Boss"},
+            {Id = "Biluxis", Name = "Biluxis (Global Boss)", Tier = "Global Boss"},
+        },
+    },
+    ["Marine Island"] = {
+        Index = 4, Price = "7.5M", QuestNpc = "MarineIslandQuestGiver", SecretNpc = "MarineIslandSecretMission",
+        GlobalBoss = "Rogeri",
+        Enemies = {
+            {Id = "Buggi", Name = "Buggi (Easy)", Tier = "Easy"},
+            {Id = "Luzano", Name = "Luzano (Medium)", Tier = "Medium"},
+            {Id = "Zawu", Name = "Zawu (Hard)", Tier = "Hard"},
+            {Id = "Akainwu", Name = "Akainwu (Impossible)", Tier = "Impossible"},
+            {Id = "BlackBode", Name = "BlackBode (Boss)", Tier = "Boss"},
+            {Id = "Crocodele", Name = "Crocodele (Raid Boss)", Tier = "Raid Boss"},
+            {Id = "LuffiGearFive", Name = "Luffi Gear 5 (Secret Boss)", Tier = "Secret Boss"},
+            {Id = "Rogeri", Name = "Rogeri (Global Boss)", Tier = "Global Boss"},
+        },
+    },
+    ["Shinigami World"] = {
+        Index = 5, Price = "300M", QuestNpc = "ShinigamiWorldQuestGiver", SecretNpc = "ShinigamiWorldSecretMission",
+        GlobalBoss = "Yiwaxhi",
+        Enemies = {
+            {Id = "Haribol", Name = "Haribol (Easy)", Tier = "Easy"},
+            {Id = "Grimmjew", Name = "Grimmjew (Medium)", Tier = "Medium"},
+            {Id = "Coyoti", Name = "Coyoti (Hard)", Tier = "Hard"},
+            {Id = "HollowIchigu", Name = "Hollow Ichigu (Impossible)", Tier = "Impossible"},
+            {Id = "Yhwache", Name = "Yhwache (Boss)", Tier = "Boss"},
+            {Id = "Ichigu", Name = "Ichigu (Secret Boss)", Tier = "Secret Boss"},
+            {Id = "Yiwaxhi", Name = "Yiwaxhi (Global Boss)", Tier = "Global Boss"},
+        },
+    },
+    ["Slayer Island"] = {
+        Index = 6, Price = "15B", QuestNpc = "SlayerIslandQuest", SecretNpc = "SlayerIslandSecretMission",
+        GlobalBoss = "Mugen",
+        Enemies = {
+            {Id = "Enmo", Name = "Enmo (Easy)", Tier = "Easy"},
+            {Id = "Ruih", Name = "Ruih (Medium)", Tier = "Medium"},
+            {Id = "Hantego", Name = "Hantego (Hard)", Tier = "Hard"},
+            {Id = "Dhoma", Name = "Dhoma (Impossible)", Tier = "Impossible"},
+            {Id = "Kokoshibo", Name = "Kokoshibo (Boss)", Tier = "Boss"},
+            {Id = "TanjiruFinalForm", Name = "Tanjiru Final Form (Secret Boss)", Tier = "Secret Boss"},
+            {Id = "Mugen", Name = "Mugen (Global Boss)", Tier = "Global Boss"},
+        },
+    },
+    ["Tokyo City"] = {
+        Index = 7, Price = "300B", QuestNpc = "TokyoCityQuest", SecretNpc = "TokyoCitySecretMission",
+        GlobalBoss = "Tatara",
+        Enemies = {
+            {Id = "Hamon", Name = "Hamon (Easy)", Tier = "Easy"},
+            {Id = "Hayato", Name = "Hayato (Medium)", Tier = "Medium"},
+            {Id = "Noro", Name = "Noro (Hard)", Tier = "Hard"},
+            {Id = "Aogiri", Name = "Aogiri (Impossible)", Tier = "Impossible"},
+            {Id = "Shuu", Name = "Shuu (Boss)", Tier = "Boss"},
+            {Id = "Furuta", Name = "Furuto (Secret Boss)", Tier = "Secret Boss"},
+            {Id = "Tatara", Name = "Tatara (Global Boss)", Tier = "Global Boss"},
+        },
+    },
+    ["Jujutsu High"] = {
+        Index = 8, Price = "7.5T", QuestNpc = "JujutsuHighQuest", SecretNpc = "JujutsuHighSecretMission",
+        GlobalBoss = "Mazorage",
+        Enemies = {
+            {Id = "White", Name = "White (Easy)", Tier = "Easy"},
+            {Id = "Jego", Name = "Jego (Medium)", Tier = "Medium"},
+            {Id = "Honami", Name = "Honami (Hard)", Tier = "Hard"},
+            {Id = "Mohite", Name = "Mohite (Impossible)", Tier = "Impossible"},
+            {Id = "Chose", Name = "Chose (Boss)", Tier = "Boss"},
+            {Id = "ItadoriFinal", Name = "Itadori Final (Secret Boss)", Tier = "Secret Boss"},
+            {Id = "Mazorage", Name = "Mazorage (Global Boss)", Tier = "Global Boss"},
+            {Id = "SokonaHeian", Name = "Heian Sokona (Paradise Boss)", Tier = "Paradise Boss"},
+        },
+    },
+    ["Hunter Island"] = {
+        Index = 9, Price = "25T", QuestNpc = "HunterIslandQuest", SecretNpc = nil,
+        GlobalBoss = "GomEvolved Shiny",
+        Enemies = {
+            {Id = "Biscoit", Name = "Biscoit (Easy)", Tier = "Easy"},
+            {Id = "Kito", Name = "Kito (Medium)", Tier = "Medium"},
+            {Id = "Shizo", Name = "Shizo (Hard)", Tier = "Hard"},
+            {Id = "Ilomi", Name = "Ilomi (Impossible)", Tier = "Impossible"},
+            {Id = "King of Ants", Name = "King of Ants (Boss)", Tier = "Boss"},
+            {Id = "GomEvolved Shiny", Name = "Serious Gon (Global Boss)", Tier = "Global Boss"},
+        },
+    },
+    ["Infinite Castle"] = {
+        Index = 999, Price = "0", QuestNpc = nil, SecretNpc = nil,
+        Enemies = {
+            {Id = "Susamaro", Name = "Susamaro (Raid Boss)", Tier = "Raid Boss"},
+            {Id = "Dake", Name = "Dake (Raid Boss)", Tier = "Raid Boss"},
+            {Id = "Gyutaru", Name = "Gyutaru (Raid Boss)", Tier = "Raid Boss"},
+            {Id = "Akazha", Name = "Akazha (Raid Boss)", Tier = "Raid Boss"},
+        },
+    },
+    ["Lobby"] = {
+        Index = 0, Price = "0", QuestNpc = nil, SecretNpc = nil,
+        Enemies = {
+            {Id = "DummyTest", Name = "Dummy Test (Test)", Tier = "Test"},
+        },
+    },
+}
+
+-- Dynamically merge any future Worlds/Enemies added in Shared.Maps / Shared.Enemies
+if SharedMaps then
+    for mapName, mapInfo in pairs(SharedMaps) do
+        if type(mapInfo) == "table" and not WorldData[mapName] then
+            table.insert(WorldOrder, mapName)
+            WorldData[mapName] = {
+                Index = mapInfo.Index or 50,
+                Price = mapInfo.Price or "0",
+                Enemies = {},
+            }
+        end
+    end
+end
+if SharedEnemies then
+    for worldName, mobTable in pairs(SharedEnemies) do
+        if type(mobTable) == "table" and WorldData[worldName] then
+            local existing = {}
+            for _, e in ipairs(WorldData[worldName].Enemies) do
+                existing[e.Id] = true
+            end
+            for mobId, mobInfo in pairs(mobTable) do
+                if type(mobInfo) == "table" and not existing[mobId] then
+                    table.insert(WorldData[worldName].Enemies, {
+                        Id = mobId,
+                        Name = (mobInfo.Name or mobId) .. " (" .. (mobInfo.Difficult or "Mob") .. ")",
+                        Tier = mobInfo.Difficult or "Easy",
+                    })
+                end
+            end
+        end
+    end
+end
+
+--// Complete Raid Catalog
+local RaidCatalog = {
+    ["Jujutsu High"] = {
+        Id = "Jujutsu High",
+        Display = "Jujutsu Raid",
+        Key = "StationKey",
+        KeyName = "Station Key",
+        CreatorPaysOnly = true,
+        Boss = "Mazorage",
+        Bosses = {Mazorage = true},
+    },
+    ["Ninja Village"] = {
+        Id = "Ninja Village",
+        Display = "Ninja Village Raid",
+        Key = "RaidKey",
+        KeyName = "Ninja Key",
+        CreatorPaysOnly = false,
+        Boss = "Madare",
+        Bosses = {Paim = true, Madare = true},
+    },
+    ["Solo City"] = {
+        Id = "Solo City",
+        Display = "Solo City Raid",
+        Key = "SoloKey",
+        KeyName = "Solo Key",
+        CreatorPaysOnly = false,
+        Boss = "SoloCityBoss",
+        Bosses = {AntiKingi = true, SoloCityBoss = true},
+    },
+}
+
+if SharedRaid and SharedRaid.Raids then
+    for raidId, info in pairs(SharedRaid.Raids) do
+        if type(info) == "table" and not RaidCatalog[raidId] then
+            local bosses = {}
+            if info.Boss then bosses[info.Boss] = true end
+            if info.Final_Boss then bosses[info.Final_Boss] = true end
+            RaidCatalog[raidId] = {
+                Id = raidId,
+                Display = info.Display or raidId,
+                Key = info.Entry_Item,
+                KeyName = info.Entry_Item or "Key",
+                CreatorPaysOnly = info.Creator_Pays_Only == true,
+                Boss = info.Final_Boss or info.Boss or "Boss",
+                Bosses = bosses,
+            }
+        end
+    end
+end
+
+--// Default Config & State
+local CONFIG_FOLDER = "AbsoluteHub"
+local CONFIG_FILE = CONFIG_FOLDER .. "/ParadiseConfig.json"
+
+local DefaultConfig = {
+    -- Master Control
+    MasterPaused = false,
+    UIKeybind = "RightShift",
+
+    -- Priority System (Activity Queue)
+    ActivityPriorityEnabled = true,
+    LeaveLowerModeForPriority = true,
+    ActivityPriorities = {
+        {Id = "JujutsuRaid", Name = "Jujutsu Raid (Station)", Enabled = true},
+        {Id = "AllRaids", Name = "Other Raids (Ninja / Solo)", Enabled = true},
+        {Id = "GlobalBoss", Name = "Global Boss (All Unlocked Worlds)", Enabled = true},
+        {Id = "HeianBoss", Name = "Heian Boss (SokonaHeian)", Enabled = false},
+        {Id = "DemonKing", Name = "Demon King / Infinite Castle", Enabled = false},
+        {Id = "Invasion", Name = "Invasion (Aizen Defense)", Enabled = false},
+        {Id = "TimeTrial", Name = "Time Trial (Easy / Medium)", Enabled = false},
+        {Id = "Tower", Name = "Tower Climb", Enabled = false},
+        {Id = "WorldFarm", Name = "World Auto Farm & Quests", Enabled = true},
+    },
+    TargetPriorities = {
+        {Id = "GlobalBoss", Name = "Global / Paradise Boss", Enabled = true},
+        {Id = "SecretBoss", Name = "Secret Boss", Enabled = true},
+        {Id = "RaidBoss", Name = "Raid Boss / World Boss", Enabled = true},
+        {Id = "QuestTarget", Name = "Active Quest Target", Enabled = true},
+        {Id = "Nearest", Name = "Nearest Enemy", Enabled = true},
+        {Id = "LowestHP", Name = "Lowest HP Enemy", Enabled = false},
+    },
+    RaidPriorities = {
+        {Id = "Jujutsu High", Name = "Jujutsu Raid (Jujutsu High)", Enabled = true},
+        {Id = "Ninja Village", Name = "Ninja Village Raid", Enabled = true},
+        {Id = "Solo City", Name = "Solo City Raid", Enabled = true},
+    },
+
+    -- Raid Automation
+    AutoJoinJujutsuRaid = true,
+    AutoJoinAllRaids = true,
+    AutoJoinOpenRooms = true,
+    AutoCreateRaid = false,
+    RaidEnabled = {
+        ["Jujutsu High"] = true,
+        ["Ninja Village"] = true,
+        ["Solo City"] = true,
+    },
+    AutoFarmRaid = true,
+    RaidBarrierBypass = true,
+    RaidPrioritizeBoss = false, -- false = clear barrier mobs first, true = attack boss immediately when unbarriered
+    AutoLeaveRaidOnEnd = false,
+
+    -- World Auto Farm
+    AutoFarmWorld = false,
+    SelectedWorld = "Jujutsu High",
+    AutoUseCurrentWorld = false,
+    AutoWorldTeleport = true,
+    AutoBuyNextWorld = false,
+    FarmAllMobsInWorld = true,
+    SelectedMobs = {}, -- [worldName] = { [mobId] = true }
+
+    -- Quests
+    AutoQuestWorld = false,
+    AutoQuestSecret = false,
+    AutoQuestSpecial = false, -- Kenjaku & Rayleigh
+    PrioritizeQuestMob = true,
+
+    -- Movement & Combat
+    MoveMode = "Instant", -- "Instant" | "Tween"
+    TweenSpeed = 280,
+    AttackOffsetZ = 5,
+    AttackOffsetY = 0,
+    AutoAttackShadows = true,
+    AutoClick = true,
+    UseDoDamageBoost = true,
+    AutoRetreatStuck = true,
+    NoClip = true,
+    AntiVoid = true,
+    AttackDelay = 0.12,
+
+    -- Other Gamemodes
+    AutoJoinTrialEasy = false,
+    AutoJoinTrialMedium = false,
+    AutoFarmTrial = true,
+    TrialAutoLeaveWave = 0,
+
+    AutoCreateTower = false,
+    AutoJoinTower = false,
+    AutoFarmTower = true,
+    TowerAutoLeaveWave = 0,
+
+    AutoOpenDefense = false,
+    AutoJoinDefense = false,
+    AutoFarmDefense = true,
+    AutoSkipDefenseWave = true,
+
+    AutoFarmGlobalBoss = false,
+    AutoSummonHeianBoss = false,
+    AutoFarmHeianBoss = false,
+    AutoFarmDemonKing = false,
+    AutoFarmInfiniteCastle = false,
+
+    -- QoL Automation
+    AutoCollectDrops = true,
+    AutoClaimDaily = false,
+    AutoClaimLevel = false,
+    AutoClaimTowerPass = false,
+    AutoClaimAchievements = false,
+    AutoClaimMail = false,
+    AutoDeleteMail = false,
+    AutoCollectCrates = false,
+    AutoVerify = false,
+
+    AutoUsePotions = false,
+    PotionList = {
+        CoinsPotion = true,
+        DamagePotion = true,
+        LuckPotion = true,
+        ExpPotion = true,
+    },
+
+    AutoRankUpNinja = false,
+    AutoRankUpGhoul = false,
+    AutoRankUpExorcism = false,
+    AutoRankUpHunter = false,
+    AutoUpgradeRange = false,
+
+    AutoBuyMerchant = false,
+    MerchantSlots = {
+        Slot1 = false, Slot2 = false, Slot3 = false, Slot4 = false,
+        Slot5 = true, Slot6 = true, Slot7 = true, Slot8 = false, Slot9 = false,
+    },
+    AutoBuySlayerMerchant = false,
+
+    AutoSummonStar = false,
+    StarWorld = "Jujutsu High",
+    StarUseCurrentWorld = true,
+    AutoSkipStarAnim = true,
+
+    AutoEquipBest = false,
+    AutoBestStat = "Damage", -- "Damage" | "Coins" | "Exp" | "Luck" | "Drop"
+    AutoEquipBestInterval = 30,
+
+    AutoToggleHaki = false,
+    AutoUseMount = false,
+
+    -- Misc & Performance
+    AntiAFK = true,
+    FPSBoost = false,
+    HideUltimates = false,
+    Disable3DRendering = false,
+}
+
+local function deepCopy(t)
+    if type(t) ~= "table" then return t end
+    local res = {}
+    for k, v in pairs(t) do
+        res[k] = deepCopy(v)
+    end
+    return res
+end
+
+local Config = deepCopy(DefaultConfig)
+
+-- Pre-populate SelectedMobs for every world (default all true)
+for _, wName in ipairs(WorldOrder) do
+    if not Config.SelectedMobs[wName] then
+        Config.SelectedMobs[wName] = {}
+        local wd = WorldData[wName]
+        if wd and wd.Enemies then
+            for _, mob in ipairs(wd.Enemies) do
+                Config.SelectedMobs[wName][mob.Id] = true
+            end
+        end
+    end
+end
+
+--// Config Persistence
+local function saveConfig()
+    if not (writefile and makefolder and isfolder) then return false, "Executor does not support writefile" end
+    local ok, err = pcall(function()
+        if not isfolder(CONFIG_FOLDER) then makefolder(CONFIG_FOLDER) end
+        writefile(CONFIG_FILE, HttpService:JSONEncode(Config))
+    end)
+    return ok, err
+end
+
+local function loadConfig()
+    if not (readfile and isfile) then return false, "Executor does not support readfile" end
+    local ok, err = pcall(function()
+        if isfile(CONFIG_FILE) then
+            local decoded = HttpService:JSONDecode(readfile(CONFIG_FILE))
+            if type(decoded) == "table" then
+                for k, v in pairs(decoded) do
+                    if type(v) == "table" and type(Config[k]) == "table" and k ~= "ActivityPriorities" and k ~= "TargetPriorities" and k ~= "RaidPriorities" then
+                        for subK, subV in pairs(v) do
+                            Config[k][subK] = subV
+                        end
+                    else
+                        Config[k] = v
+                    end
+                end
+            end
+        end
+    end)
+    return ok, err
+end
+
+loadConfig()
+
+--// Runtime State & Signals
+local Running = true
+local Connections = {}
+local StatusState = {
+    ActiveActivity = "Idle",
+    CurrentWorld = "Unknown",
+    CurrentMode = "World",
+    TargetName = "None",
+    RaidStatus = "Scanning...",
+    DropsCollected = 0,
+    KillsEstimate = 0,
+}
+
+local function addConnection(conn)
+    table.insert(Connections, conn)
+    return conn
+end
+
+local function fireBridge(...)
+    if not Bridge then return false end
+    local args = {...}
+    local ok = pcall(function()
+        Bridge:FireServer(table.unpack(args))
+    end)
+    return ok
+end
+
+local function fireSelf(...)
+    if ParadiseClient and ParadiseClient.Bridge and ParadiseClient.Bridge.FireSelf then
+        local args = {...}
+        pcall(function()
+            ParadiseClient.Bridge:FireSelf(table.unpack(args))
+        end)
+    end
+end
+
+local function getData()
+    if ParadiseClient and type(ParadiseClient.Data) == "table" then
+        return ParadiseClient.Data
+    end
+    return nil
+end
+
+local function getChar()
+    local char = LocalPlayer.Character
+    if not char or not char.Parent then return nil end
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    if not hrp or not hum or hum.Health <= 0 then return nil end
+    return char, hrp, hum
+end
+
+local function getCurrentMode()
+    return LocalPlayer:GetAttribute("Mode")
+end
+
+local function getCurrentMap()
+    local data = getData()
+    if data and type(data.Map) == "string" and data.Map ~= "" then
+        return data.Map
+    end
+    local attrMap = LocalPlayer:GetAttribute("Map")
+    if type(attrMap) == "string" and attrMap ~= "" then
+        return attrMap
+    end
+    local client = Workspace:FindFirstChild("Client")
+    local maps = client and client:FindFirstChild("Maps")
+    if maps then
+        for _, child in ipairs(maps:GetChildren()) do
+            return child.Name
+        end
+    end
+    return "Solo City"
+end
+
+local function isMapUnlocked(worldName)
+    if worldName == "Solo City" or worldName == "Lobby" then return true end
+    local data = getData()
+    if data and type(data.Maps_Unlocked) == "table" then
+        return data.Maps_Unlocked[worldName] == true
+    end
+    return true -- fallback if data inaccessible
+end
+
+local function getInventoryCount(itemId)
+    local data = getData()
+    if data and type(data.Inventory) == "table" then
+        return tonumber(data.Inventory[itemId]) or 0
+    end
+    return 0
+end
+
+--// Movement & Warp Helper
+local activeTween = nil
+local lastTeleportWorldTime = 0
+
+local function cancelTween()
+    if activeTween then
+        pcall(function() activeTween:Cancel() end)
+        activeTween = nil
+    end
+end
+
+local function warpToCFrame(targetCF)
+    local char, hrp = getChar()
+    if not char or not hrp then return false end
+    if typeof(targetCF) ~= "CFrame" then return false end
+
+    local destCF = targetCF * CFrame.new(0, Config.AttackOffsetY or 0, Config.AttackOffsetZ or 5)
+
+    -- Face the enemy cleanly
+    destCF = CFrame.lookAt(destCF.Position, Vector3.new(targetCF.Position.X, destCF.Position.Y, targetCF.Position.Z))
+
+    if (hrp.Position - destCF.Position).Magnitude < 3.5 then
+        return true
+    end
+
+    if Config.MoveMode == "Tween" then
+        local dist = (hrp.Position - destCF.Position).Magnitude
+        local duration = math.clamp(dist / math.max(Config.TweenSpeed or 250, 50), 0.05, 2.5)
+        cancelTween()
+        activeTween = TweenService:Create(hrp, TweenInfo.new(duration, Enum.EasingStyle.Linear), {CFrame = destCF})
+        activeTween:Play()
+        return true
+    else
+        cancelTween()
+        hrp.AssemblyLinearVelocity = Vector3.zero
+        hrp.AssemblyAngularVelocity = Vector3.zero
+        char:PivotTo(destCF)
+        return true
+    end
+end
+
+local function teleportToWorld(worldName)
+    if not worldName or worldName == "" then return false end
+    if getCurrentMode() ~= nil then return false end
+    if getCurrentMap() == worldName then return true end
+    if os.clock() - lastTeleportWorldTime < 2.5 then return false end
+
+    lastTeleportWorldTime = os.clock()
+    if not isMapUnlocked(worldName) then
+        if Config.AutoBuyNextWorld then
+            fireBridge("General", "Portal", "Buy", worldName)
+            task.wait(0.4)
+        else
+            return false
+        end
+    end
+    fireBridge("General", "Portal", "Teleport", worldName)
+    pcall(function() LocalPlayer:SetAttribute("Night_Mode", nil) end)
+    return true
+end
+
+--// Shadow Combat Helper
+local lastAttackDispatch = 0
+local lastClickDispatch = 0
+local lastDamageDispatch = {}
+
+local function getMyShadows()
+    local server = Workspace:FindFirstChild("Server")
+    local shadowsFolder = server and server:FindFirstChild("Shadows")
+    local myFolder = shadowsFolder and shadowsFolder:FindFirstChild(tostring(LocalPlayer.UserId))
+    if not myFolder then return {} end
+
+    local list = {}
+    for _, v in ipairs(myFolder:GetChildren()) do
+        if v:FindFirstChild("Target_Enemy") then
+            table.insert(list, v)
+        end
+    end
+    return list
+end
+
+local function attackTarget(modeClass, enemyPart)
+    if not enemyPart or not enemyPart.Parent then return end
+    if enemyPart:GetAttribute("Died") or enemyPart:GetAttribute("Barrier") then return end
+
+    local now = os.clock()
+    local shadows = getMyShadows()
+    local needDispatch = false
+
+    for _, sh in ipairs(shadows) do
+        local te = sh:FindFirstChild("Target_Enemy")
+        if te and te.Value ~= enemyPart then
+            needDispatch = true
+            break
+        end
+    end
+
+    if Config.AutoAttackShadows and (needDispatch or now - lastAttackDispatch >= 0.45) then
+        lastAttackDispatch = now
+        local attackClass = enemyPart:GetAttribute("Class") or modeClass or "World"
+        fireBridge("Shadows", "Attack", "Attack_All", attackClass, enemyPart)
+
+        -- Fallback individual shadow dispatch if needed
+        for _, sh in ipairs(shadows) do
+            local te = sh:FindFirstChild("Target_Enemy")
+            if te and te.Value ~= enemyPart then
+                fireBridge("Shadows", "Attack", "Attack", attackClass, enemyPart, sh.Name)
+            end
+        end
+    end
+
+    if Config.UseDoDamageBoost then
+        for _, sh in ipairs(shadows) do
+            local te = sh:FindFirstChild("Target_Enemy")
+            if te and te.Value == enemyPart then
+                local lastD = lastDamageDispatch[sh.Name] or 0
+                if now - lastD >= 0.25 then
+                    lastDamageDispatch[sh.Name] = now
+                    fireBridge("Shadows", "Attack", "Do_Damage", sh.Name)
+                end
+            end
+        end
+    end
+
+    if Config.AutoClick and now - lastClickDispatch >= 0.08 then
+        lastClickDispatch = now
+        fireBridge("Shadows", "Attack", "Click")
+    end
+
+    if Config.AutoRetreatStuck then
+        local _, hrp = getChar()
+        local clientShadows = Workspace:FindFirstChild("Client")
+        local scFolder = clientShadows and clientShadows:FindFirstChild("Shadows")
+        local myModels = scFolder and scFolder:FindFirstChild(tostring(LocalPlayer.UserId))
+        for _, sh in ipairs(shadows) do
+            local te = sh:FindFirstChild("Target_Enemy")
+            local tv = te and te.Value
+            if tv and (not tv.Parent or tv:GetAttribute("Died")) then
+                fireBridge("Shadows", "Attack", "Retreat", sh.Name)
+            elseif myModels and hrp then
+                local mdl = myModels:FindFirstChild(sh.Name)
+                local mRoot = mdl and mdl:FindFirstChild("HumanoidRootPart")
+                if mRoot and (mRoot.Position - hrp.Position).Magnitude > 175 then
+                    fireBridge("Shadows", "Attack", "Retreat", sh.Name)
+                end
+            end
+        end
+    end
+end
+
+--// Enemy Scanning & Target Priority Engine
+local function getEnemyTier(worldName, enemyPart)
+    local wd = WorldData[worldName]
+    if wd then
+        for _, e in ipairs(wd.Enemies) do
+            if e.Id == enemyPart.Name then
+                return e.Tier
+            end
+        end
+    end
+    if SharedEnemies and SharedEnemies[worldName] and SharedEnemies[worldName][enemyPart.Name] then
+        return SharedEnemies[worldName][enemyPart.Name].Difficult or "Easy"
+    end
+    return "Easy"
+end
+
+local function getActiveQuestEnemyForWorld(worldName)
+    local data = getData()
+    if not data or not SharedQuestData or not SharedQuestUtils then return nil end
+
+    -- Check storyline quest
+    if SharedQuestData.Npcs then
+        for npcName, qWorld in pairs(SharedQuestData.Npcs) do
+            if qWorld == worldName then
+                local qInfo, _, qStatus = SharedQuestUtils:Status(data, npcName)
+                if qStatus == "active" and qInfo and qInfo.Enemy then
+                    return qInfo.Enemy, npcName, qStatus
+                elseif qStatus == "available" or qStatus == "complete" then
+                    return nil, npcName, qStatus
+                end
+            end
+        end
+    end
+    return nil
+end
+
+local function selectBestTarget(candidates, worldName, questEnemyId)
+    if #candidates == 0 then return nil end
+    local _, hrp = getChar()
+    if not hrp then return candidates[1] end
+
+    local enabledOrder = {}
+    for _, p in ipairs(Config.TargetPriorities) do
+        if p.Enabled then
+            table.insert(enabledOrder, p.Id)
+        end
+    end
+
+    local function scoreEnemy(part)
+        local tier = getEnemyTier(worldName, part)
+        local hp = tonumber(part:GetAttribute("Health")) or 0
+        local dist = (part.Position - hrp.Position).Magnitude
+
+        local bucket = 100
+        for idx, pId in ipairs(enabledOrder) do
+            if pId == "GlobalBoss" and (tier == "Global Boss" or tier == "Paradise Boss") then
+                bucket = idx
+                break
+            elseif pId == "SecretBoss" and tier == "Secret Boss" then
+                bucket = idx
+                break
+            elseif pId == "RaidBoss" and (tier == "Raid Boss" or tier == "Boss") then
+                bucket = idx
+                break
+            elseif pId == "QuestTarget" and questEnemyId and part.Name == questEnemyId then
+                bucket = idx
+                break
+            elseif pId == "Nearest" or pId == "LowestHP" then
+                bucket = math.min(bucket, idx)
+                break
+            end
+        end
+
+        local tieBreaker = dist
+        for _, pId in ipairs(enabledOrder) do
+            if pId == "LowestHP" then
+                tieBreaker = hp
+                break
+            elseif pId == "Nearest" then
+                tieBreaker = dist
+                break
+            end
+        end
+
+        return bucket, tieBreaker
+    end
+
+    table.sort(candidates, function(a, b)
+        local ba, ta = scoreEnemy(a)
+        local bb, tb = scoreEnemy(b)
+        if ba ~= bb then return ba < bb end
+        return ta < tb
+    end)
+
+    return candidates[1]
+end
+
+--// Raid Scanning & Join Helpers
+local function getRaidRoomsFolder()
+    local raid = GamemodesFolder and GamemodesFolder:FindFirstChild("Raid")
+    return raid and raid:FindFirstChild("Rooms"), raid
+end
+
+local function isRaidCooldownReady(raidId)
+    local data = getData()
+    if not data or type(data.Raid_Cooldowns) ~= "table" then return true end
+    local readyAt = tonumber(data.Raid_Cooldowns[raidId]) or 0
+    return Workspace:GetServerTimeNow() >= readyAt
+end
+
+local function findOpenRaidRoom(targetRaidId)
+    local roomsFolder = getRaidRoomsFolder()
+    if not roomsFolder then return nil end
+
+    local bestRoom = nil
+    local bestTimer = -1
+
+    for _, room in ipairs(roomsFolder:GetChildren()) do
+        local rId = room:GetAttribute("Raid")
+        local status = room:GetAttribute("Status")
+        local timer = tonumber(room:GetAttribute("Timer")) or 0
+        local playersCount = tonumber(room:GetAttribute("Players")) or 0
+        local ownerId = room:GetAttribute("OwnerUserId")
+
+        if status == "Queue" and timer > 3 and ownerId ~= LocalPlayer.UserId then
+            local matches = false
+            if targetRaidId then
+                matches = (rId == targetRaidId)
+            else
+                matches = (Config.RaidEnabled[rId] == true)
+            end
+
+            if matches and isMapUnlocked(rId) and isRaidCooldownReady(rId) then
+                local rInfo = SharedRaid and SharedRaid:Get(rId)
+                local maxP = rInfo and rInfo.Max_Players
+                if not maxP or playersCount < maxP then
+                    if timer > bestTimer then
+                        bestTimer = timer
+                        bestRoom = room
+                    end
+                end
+            end
+        end
+    end
+
+    return bestRoom
+end
+
+local lastRaidJoinAttempt = 0
+local function tryJoinOrCreateRaid(raidFilter)
+    if getCurrentMode() ~= nil then return false end
+    if os.clock() - lastRaidJoinAttempt < 2.2 then return false end
+
+    -- 1. Try joining an open room first (free for Jujutsu Raid!)
+    if Config.AutoJoinOpenRooms then
+        local room = findOpenRaidRoom(raidFilter)
+        if room then
+            lastRaidJoinAttempt = os.clock()
+            StatusState.RaidStatus = "Joining " .. tostring(room:GetAttribute("Raid")) .. " (" .. tostring(room:GetAttribute("OwnerName") or "Room") .. ")"
+            fireBridge("Gamemodes", "Raid", "Join", room.Name)
+            return true
+        end
+    end
+
+    -- 2. Try creating a room if enabled and key available
+    if Config.AutoCreateRaid then
+        if os.clock() - lastRaidJoinAttempt < 6 then return false end
+        local tryList = {}
+        if raidFilter then
+            table.insert(tryList, raidFilter)
+        else
+            for _, rp in ipairs(Config.RaidPriorities) do
+                if rp.Enabled and Config.RaidEnabled[rp.Id] then
+                    table.insert(tryList, rp.Id)
+                end
+            end
+        end
+
+        for _, rId in ipairs(tryList) do
+            local catalog = RaidCatalog[rId]
+            local keyId = catalog and catalog.Key
+            local hasKey = (not keyId) or (getInventoryCount(keyId) >= 1) or (getData() == nil)
+            if isMapUnlocked(rId) and isRaidCooldownReady(rId) and hasKey then
+                lastRaidJoinAttempt = os.clock()
+                StatusState.RaidStatus = "Creating " .. (catalog and catalog.Display or rId)
+                fireBridge("Gamemodes", "Raid", "Create", rId)
+                return true
+            end
+        end
+    end
+
+    return false
+end
+
+--// Global Boss & Gamemode Availability Checks
+local function findActiveGlobalBossWorld()
+    if SharedGlobalBoss and SharedGlobalBoss.Get_Schedule then
+        local isOpen = SharedGlobalBoss:Get_Schedule(Workspace:GetServerTimeNow())
+        if not isOpen then return nil end
+    end
+    local server = Workspace:FindFirstChild("Server")
+    local enemies = server and server:FindFirstChild("Enemies")
+    if not enemies then return nil end
+
+    for _, wName in ipairs(WorldOrder) do
+        local wd = WorldData[wName]
+        if wd and wd.GlobalBoss and isMapUnlocked(wName) then
+            local wf = enemies:FindFirstChild(wName)
+            if wf then
+                for _, mob in ipairs(wf:GetChildren()) do
+                    if mob.Name == wd.GlobalBoss and not mob:GetAttribute("Died") then
+                        return wName, mob
+                    end
+                end
+            end
+        end
+    end
+    return nil
+end
+
+local function isHeianBossActive()
+    local hb = GamemodesFolder and GamemodesFolder:FindFirstChild("Heian_Boss")
+    return hb and hb:GetAttribute("Active") == true
+end
+
+local function isDemonKingActive()
+    local dk = GamemodesFolder and GamemodesFolder:FindFirstChild("Demon_King")
+    return dk and dk:GetAttribute("Active") == true
+end
+
+local function isTrialOpen(diff)
+    local name = (diff == "Medium") and "Trial_Medium" or "Trial"
+    local folder = GamemodesFolder and GamemodesFolder:FindFirstChild(name)
+    local openVal = folder and folder:FindFirstChild("Open")
+    local timerVal = folder and folder:FindFirstChild("Timer")
+    if openVal and openVal.Value == true then
+        if not timerVal or timerVal.Value > 3 then
+            return true
+        end
+    end
+    return false
+end
+
+--// Barrier Bypass inside Raid
+local function applyRaidBarrierBypass(enable)
+    pcall(function()
+        for _, part in ipairs(CollectionService:GetTagged("Raid_Barrier")) do
+            if part:IsA("BasePart") then
+                part.CanCollide = not enable
+            end
+        end
+    end)
+end
+
+--// Individual Mode Farm Execution
+local function runRaidFarm()
+    local raidRoom = LocalPlayer:GetAttribute("RaidRoom")
+    if not raidRoom then return false end
+
+    if Config.RaidBarrierBypass then
+        applyRaidBarrierBypass(true)
+    end
+
+    local server = Workspace:FindFirstChild("Server")
+    local raidFolder = server and server:FindFirstChild("Raid")
+    local enemies = raidFolder and raidFolder:FindFirstChild("Enemies")
+    if not enemies then return false end
+
+    local candidates = {}
+    local bossCandidates = {}
+
+    for _, enemy in ipairs(enemies:GetChildren()) do
+        if enemy:IsA("BasePart") and enemy:GetAttribute("RaidRoom") == raidRoom and not enemy:GetAttribute("Died") then
+            if not enemy:GetAttribute("Barrier") then
+                local raidId = LocalPlayer:GetAttribute("RaidId") or enemy:GetAttribute("Raid")
+                local rInfo = raidId and RaidCatalog[raidId]
+                if rInfo and ((rInfo.Bosses and rInfo.Bosses[enemy.Name]) or enemy.Name == rInfo.Boss) then
+                    table.insert(bossCandidates, enemy)
+                else
+                    table.insert(candidates, enemy)
+                end
+            end
+        end
+    end
+
+    local targetList = (#candidates > 0 and not Config.RaidPrioritizeBoss) and candidates or (#bossCandidates > 0 and bossCandidates or candidates)
+    if Config.RaidPrioritizeBoss and #bossCandidates > 0 then
+        targetList = bossCandidates
+    elseif #candidates > 0 then
+        targetList = candidates
+    elseif #bossCandidates > 0 then
+        targetList = bossCandidates
+    end
+
+    local _, hrp = getChar()
+    if #targetList == 0 or not hrp then
+        StatusState.TargetName = "Waiting next Raid wave..."
+        return true
+    end
+
+    table.sort(targetList, function(a, b)
+        return (a.Position - hrp.Position).Magnitude < (b.Position - hrp.Position).Magnitude
+    end)
+
+    local target = targetList[1]
+    StatusState.TargetName = "[RAID] " .. target.Name
+    warpToCFrame(target.CFrame)
+    attackTarget("Raid", target)
+    return true
+end
+
+local function runGenericGamemodeFarm(modeName)
+    local server = Workspace:FindFirstChild("Server")
+    if not server then return false end
+    local enemies = nil
+
+    if modeName == "Tower" then
+        local tower = server:FindFirstChild("Tower")
+        local activeRooms = tower and tower:FindFirstChild("ActiveRooms")
+        local roomId = LocalPlayer:GetAttribute("TowerRoom")
+        local room = activeRooms and roomId and activeRooms:FindFirstChild(roomId)
+        enemies = room and room:FindFirstChild("Enemies")
+    elseif modeName == "Trial" then
+        local trial = server:FindFirstChild("Trial")
+        enemies = trial and trial:FindFirstChild("Enemies")
+    elseif modeName == "Defense" then
+        local def = server:FindFirstChild("Defense")
+        enemies = def and def:FindFirstChild("Enemies")
+    end
+
+    if not enemies then return false end
+    local _, hrp = getChar()
+    if not hrp then return false end
+
+    local best = nil
+    local bestDist = math.huge
+    for _, enemy in ipairs(enemies:GetChildren()) do
+        if enemy:IsA("BasePart") and not enemy:GetAttribute("Died") and not enemy:GetAttribute("Barrier") then
+            local d = (enemy.Position - hrp.Position).Magnitude
+            if d < bestDist then
+                bestDist = d
+                best = enemy
+            end
+        end
+    end
+
+    if not best then
+        StatusState.TargetName = "Waiting " .. modeName .. " wave..."
+        return true
+    end
+
+    StatusState.TargetName = "[" .. modeName:upper() .. "] " .. best.Name
+    warpToCFrame(best.CFrame)
+    attackTarget(modeName, best)
+    return true
+end
+
+local function runWorldFarm(targetWorldOverride, forceMobId)
+    local worldName = targetWorldOverride or (Config.AutoUseCurrentWorld and getCurrentMap() or Config.SelectedWorld)
+    if not worldName or worldName == "" then return false end
+
+    if getCurrentMode() ~= nil then return false end
+
+    if getCurrentMap() ~= worldName then
+        if Config.AutoWorldTeleport then
+            StatusState.TargetName = "Teleporting to " .. worldName
+            teleportToWorld(worldName)
+            return true
+        else
+            return false
+        end
+    end
+
+    local server = Workspace:FindFirstChild("Server")
+    local enemiesRoot = server and server:FindFirstChild("Enemies")
+    local worldEnemies = enemiesRoot and enemiesRoot:FindFirstChild(worldName)
+    if not worldEnemies then
+        StatusState.TargetName = "No enemy folder in " .. worldName
+        return false
+    end
+
+    local questEnemyId = nil
+    if Config.PrioritizeQuestMob and not forceMobId then
+        questEnemyId = getActiveQuestEnemyForWorld(worldName)
+    end
+
+    local candidates = {}
+    local mobFilter = Config.SelectedMobs[worldName] or {}
+
+    for _, enemy in ipairs(worldEnemies:GetChildren()) do
+        if enemy:IsA("BasePart") and enemy:GetAttribute("ID") and not enemy:GetAttribute("Died") and not enemy:GetAttribute("Barrier") then
+            if forceMobId then
+                if enemy.Name == forceMobId then
+                    table.insert(candidates, enemy)
+                end
+            elseif Config.FarmAllMobsInWorld or mobFilter[enemy.Name] or (questEnemyId and enemy.Name == questEnemyId) then
+                table.insert(candidates, enemy)
+            end
+        end
+    end
+
+    local target = selectBestTarget(candidates, worldName, questEnemyId)
+    if not target then
+        StatusState.TargetName = "Waiting respawn in " .. worldName
+        return true
+    end
+
+    StatusState.TargetName = target.Name .. " (" .. worldName .. ")"
+    warpToCFrame(target.CFrame)
+    attackTarget("World", target)
+    return true
+end
+
+--// Priority Scheduler Loop
+local lastPrioritySwitch = 0
+local function stepPriorityScheduler()
+    if Config.MasterPaused then
+        StatusState.ActiveActivity = "PAUSED"
+        return
+    end
+
+    local mode = getCurrentMode()
+    StatusState.CurrentMode = mode or "World"
+    StatusState.CurrentWorld = getCurrentMap()
+
+    -- 1. If already inside a Gamemode, farm it!
+    if mode == "Raid" then
+        StatusState.ActiveActivity = "Farming Raid"
+        if Config.AutoFarmRaid then
+            runRaidFarm()
+        end
+        if Config.AutoSkipDefenseWave then
+            fireBridge("Gamemodes", "Raid", "Skip")
+        end
+        return
+    elseif mode == "Trial" then
+        StatusState.ActiveActivity = "Farming Trial"
+        if Config.AutoFarmTrial then
+            runGenericGamemodeFarm("Trial")
+        end
+        if Config.AutoSkipDefenseWave then
+            fireBridge("Gamemodes", "Trial", "Skip")
+        end
+        if Config.TrialAutoLeaveWave and Config.TrialAutoLeaveWave > 0 then
+            local diff = LocalPlayer:GetAttribute("Trial_Difficulty") or "Easy"
+            local folder = GamemodesFolder and GamemodesFolder:FindFirstChild(diff == "Medium" and "Trial_Medium" or "Trial")
+            local wave = folder and folder:FindFirstChild("Wave")
+            if wave and wave.Value > Config.TrialAutoLeaveWave then
+                fireBridge("Gamemodes", "Trial", "Leave")
+            end
+        end
+        return
+    elseif mode == "Tower" then
+        StatusState.ActiveActivity = "Farming Tower"
+        if Config.AutoFarmTower then
+            runGenericGamemodeFarm("Tower")
+        end
+        if Config.AutoSkipDefenseWave then
+            fireBridge("Gamemodes", "Tower", "Skip")
+        end
+        if Config.TowerAutoLeaveWave and Config.TowerAutoLeaveWave > 0 then
+            local tower = GamemodesFolder and GamemodesFolder:FindFirstChild("Tower")
+            local rooms = tower and tower:FindFirstChild("Rooms")
+            local myRoom = rooms and rooms:FindFirstChild(LocalPlayer:GetAttribute("TowerRoom") or "")
+            local wave = myRoom and myRoom:GetAttribute("Wave")
+            if wave and wave > Config.TowerAutoLeaveWave then
+                fireBridge("Gamemodes", "Tower", "Leave")
+            end
+        end
+        return
+    elseif mode == "Defense" then
+        StatusState.ActiveActivity = "Farming Invasion"
+        if Config.AutoFarmDefense then
+            runGenericGamemodeFarm("Defense")
+        end
+        if Config.AutoSkipDefenseWave then
+            fireBridge("Gamemodes", "Defense", "Skip")
+        end
+        return
+    end
+
+    -- 2. In World Mode: evaluate Activity Priority Queue OR Direct Toggles
+    if Config.ActivityPriorityEnabled then
+        for _, act in ipairs(Config.ActivityPriorities) do
+            if act.Enabled then
+                if act.Id == "JujutsuRaid" and Config.AutoJoinJujutsuRaid then
+                    if tryJoinOrCreateRaid("Jujutsu High") then
+                        StatusState.ActiveActivity = "Joining Jujutsu Raid"
+                        return
+                    end
+                elseif act.Id == "AllRaids" and Config.AutoJoinAllRaids then
+                    for _, rp in ipairs(Config.RaidPriorities) do
+                        if rp.Enabled and Config.RaidEnabled[rp.Id] and rp.Id ~= "Jujutsu High" then
+                            if tryJoinOrCreateRaid(rp.Id) then
+                                StatusState.ActiveActivity = "Joining " .. rp.Id .. " Raid"
+                                return
+                            end
+                        end
+                    end
+                elseif act.Id == "GlobalBoss" and Config.AutoFarmGlobalBoss then
+                    local gbWorld, gbMob = findActiveGlobalBossWorld()
+                    if gbWorld and gbMob then
+                        StatusState.ActiveActivity = "Global Boss (" .. gbWorld .. ")"
+                        runWorldFarm(gbWorld, gbMob.Name)
+                        return
+                    end
+                elseif act.Id == "HeianBoss" and (Config.AutoFarmHeianBoss or Config.AutoSummonHeianBoss) then
+                    if isMapUnlocked("Jujutsu High") then
+                        if Config.AutoSummonHeianBoss and not isHeianBossActive() and getInventoryCount("HeianKey") >= 1 then
+                            fireBridge("General", "Heian_Boss", "Summon")
+                        end
+                        if Config.AutoFarmHeianBoss and isHeianBossActive() then
+                            StatusState.ActiveActivity = "Heian Boss (SokonaHeian)"
+                            runWorldFarm("Jujutsu High", "SokonaHeian")
+                            return
+                        end
+                    end
+                elseif act.Id == "DemonKing" and Config.AutoFarmDemonKing then
+                    if isMapUnlocked("Slayer Island") and isDemonKingActive() then
+                        StatusState.ActiveActivity = "Infinite Castle"
+                        if getCurrentMap() ~= "Infinite Castle" then
+                            fireBridge("General", "InfiniteCastle", "Enter")
+                            return
+                        else
+                            runWorldFarm("Infinite Castle")
+                            return
+                        end
+                    end
+                elseif act.Id == "Invasion" and (Config.AutoJoinDefense or Config.AutoOpenDefense) then
+                    local defFolder = GamemodesFolder and GamemodesFolder:FindFirstChild("Defense")
+                    local status = defFolder and defFolder:GetAttribute("Status")
+                    if status == "Queue" and Config.AutoJoinDefense then
+                        StatusState.ActiveActivity = "Joining Invasion"
+                        fireBridge("Gamemodes", "Defense", "Join")
+                        return
+                    elseif status == "Closed" and Config.AutoOpenDefense and getInventoryCount("HollowKey") >= 1 then
+                        fireBridge("Gamemodes", "Defense", "Auto_Open")
+                    end
+                elseif act.Id == "TimeTrial" and (Config.AutoJoinTrialEasy or Config.AutoJoinTrialMedium) then
+                    if Config.AutoJoinTrialMedium and isTrialOpen("Medium") then
+                        StatusState.ActiveActivity = "Joining Trial Medium"
+                        fireBridge("Gamemodes", "Trial", "Join", "Medium")
+                        return
+                    elseif Config.AutoJoinTrialEasy and isTrialOpen("Easy") then
+                        StatusState.ActiveActivity = "Joining Trial Easy"
+                        fireBridge("Gamemodes", "Trial", "Join", "Easy")
+                        return
+                    end
+                elseif act.Id == "Tower" and (Config.AutoJoinTower or Config.AutoCreateTower) then
+                    local tower = GamemodesFolder and GamemodesFolder:FindFirstChild("Tower")
+                    local rooms = tower and tower:FindFirstChild("Rooms")
+                    if Config.AutoJoinTower and rooms then
+                        for _, rm in ipairs(rooms:GetChildren()) do
+                            if rm:GetAttribute("Status") == "Queue" and (tonumber(rm:GetAttribute("Timer")) or 0) > 3 then
+                                StatusState.ActiveActivity = "Joining Tower"
+                                fireBridge("Gamemodes", "Tower", "Join", rm.Name)
+                                return
+                            end
+                        end
+                    end
+                    if Config.AutoCreateTower and getInventoryCount("TowerKey") >= 1 then
+                        StatusState.ActiveActivity = "Creating Tower"
+                        fireBridge("Gamemodes", "Tower", "Create", true)
+                        return
+                    end
+                elseif act.Id == "WorldFarm" and Config.AutoFarmWorld then
+                    StatusState.ActiveActivity = "Farming " .. (Config.AutoUseCurrentWorld and getCurrentMap() or Config.SelectedWorld)
+                    runWorldFarm()
+                    return
+                end
+            end
+        end
+    else
+        -- Direct non-prioritized fallback
+        if Config.AutoJoinJujutsuRaid and tryJoinOrCreateRaid("Jujutsu High") then
+            StatusState.ActiveActivity = "Joining Jujutsu Raid"
+            return
+        end
+        if Config.AutoJoinAllRaids and tryJoinOrCreateRaid(nil) then
+            StatusState.ActiveActivity = "Joining Raid"
+            return
+        end
+        if Config.AutoFarmWorld then
+            StatusState.ActiveActivity = "Farming " .. (Config.AutoUseCurrentWorld and getCurrentMap() or Config.SelectedWorld)
+            runWorldFarm()
+            return
+        end
+    end
+
+    StatusState.ActiveActivity = "Idle / Scanning"
+    StatusState.TargetName = "None"
+end
+
+--// QoL Automation Loop (Drops, Quests, Claims, Potions, Ranks, Merchants, Stars)
+local lastQoLTick = 0
+local KnownCodes = {
+    "UPDATE5", "UPDATE4", "UPDATE3", "UPDATE2", "UPDATE1",
+    "RELEASE", "SORRYFORSHUTDOWN", "SORRYFORBUGS", "100KFAVS",
+    "120KFAVORITES", "5MVISITS", "JUJUTSU", "HUNTER", "SOLO",
+}
+
+local function stepQoL()
+    if Config.MasterPaused then return end
+
+    -- Fast Drop Collection (every tick)
+    if Config.AutoCollectDrops then
+        local client = Workspace:FindFirstChild("Client")
+        local drops = client and client:FindFirstChild("Drops")
+        if drops then
+            for _, drop in ipairs(drops:GetChildren()) do
+                fireBridge("General", "Drops", "Collect", drop.Name)
+                StatusState.DropsCollected = StatusState.DropsCollected + 1
+            end
+        end
+    end
+
+    local now = os.clock()
+    if now - lastQoLTick < 2.5 then return end
+    lastQoLTick = now
+
+    local data = getData()
+
+    -- Auto Quests
+    if Config.AutoQuestWorld then
+        if SharedQuestData and SharedQuestUtils and data then
+            for npcName, qWorld in pairs(SharedQuestData.Npcs or {}) do
+                local _, _, status = SharedQuestUtils:Status(data, npcName)
+                if status == "complete" then
+                    fireBridge("General", "Quest", "Complete", npcName)
+                elseif status == "available" and (qWorld == getCurrentMap() or qWorld == Config.SelectedWorld) then
+                    fireBridge("General", "Quest", "Accept", npcName)
+                end
+            end
+        else
+            local wd = WorldData[getCurrentMap()] or WorldData[Config.SelectedWorld]
+            if wd and wd.QuestNpc then
+                fireBridge("General", "Quest", "Complete", wd.QuestNpc)
+                fireBridge("General", "Quest", "Accept", wd.QuestNpc)
+            end
+        end
+    end
+
+    if Config.AutoQuestSecret and SharedQuestData and SharedQuestUtils and data then
+        for sideKey, _ in pairs(SharedQuestData.SideQuests or {}) do
+            if sideKey:find("SecretMission") then
+                local _, _, status = SharedQuestUtils:Status(data, sideKey)
+                if status == "complete" then
+                    fireBridge("General", "Quest", "Complete", sideKey)
+                elseif status == "available" then
+                    fireBridge("General", "Quest", "Accept", sideKey)
+                end
+            end
+        end
+    end
+
+    if Config.AutoQuestSpecial and SharedQuestUtils and data then
+        for _, sp in ipairs({"QuestlineEternalPrison", "RayleighHakiQuest"}) do
+            local _, _, status = SharedQuestUtils:Status(data, sp)
+            if status == "complete" then
+                fireBridge("General", "Quest", "Complete", sp)
+            elseif status == "available" then
+                fireBridge("General", "Quest", "Accept", sp)
+            end
+        end
+    end
+
+    -- Auto Claims
+    if Config.AutoClaimDaily then
+        for day = 1, 7 do
+            if not data or not data.DailyRewards or not data.DailyRewards.Claimed or not data.DailyRewards.Claimed["Day" .. day] then
+                if not data or not data.DailyRewards or data.DailyRewards.Streak == day then
+                    fireBridge("General", "DailyRewards", "Claim", day)
+                end
+            end
+        end
+    end
+
+    if Config.AutoClaimLevel then
+        local lvl = data and data.Level or 1
+        local claimed = data and data.LevelRewards and data.LevelRewards.Claimed
+        for i = 1, math.min(lvl, 60) do
+            if not claimed or not claimed["Level" .. i] then
+                fireBridge("General", "LevelRewards", "Claim", i)
+            end
+        end
+    end
+
+    if Config.AutoClaimTowerPass then
+        local wave = data and data.Stats and data.Stats["Tower Wave"] or 0
+        local claimed = data and data.TowerPass and data.TowerPass.Claimed
+        for i = 1, math.min(wave, 50) do
+            if not claimed or not claimed["Reward" .. i] then
+                fireBridge("General", "TowerPass", "Claim", i)
+            end
+        end
+    end
+
+    if Config.AutoClaimAchievements then
+        if data and data.Achievements and data.Settings and data.Settings["Auto Claim Achievements"] ~= true then
+            fireBridge("General", "Achievements", "ToggleAutoClaim")
+        end
+    end
+
+    if Config.AutoClaimMail then
+        fireBridge("General", "Mail", "ClaimAll")
+        if Config.AutoDeleteMail then
+            fireBridge("General", "Mail", "DeleteAll")
+        end
+    end
+
+    if Config.AutoCollectCrates then
+        fireBridge("General", "Crates", "Daily")
+        fireBridge("General", "Crates", "Group")
+    end
+
+    if Config.AutoVerify then
+        fireBridge("General", "Verify", "CheckAll")
+    end
+
+    -- Auto Potions
+    if Config.AutoUsePotions and data then
+        local used = data.Potions_Used or {}
+        for potId, enabled in pairs(Config.PotionList) do
+            if enabled and (tonumber(used[potId]) or 0) <= 0 and getInventoryCount(potId) >= 1 then
+                fireBridge("General", "Potions", "Use", potId, 1)
+            end
+        end
+    end
+
+    -- Auto Rank Upgrades
+    if Config.AutoRankUpNinja then
+        fireBridge("General", "NinjaRanks", "RankUp")
+    end
+    if Config.AutoRankUpGhoul then
+        fireBridge("General", "GhoulRanks", "RankUp")
+    end
+    if Config.AutoRankUpExorcism then
+        fireBridge("General", "Exorcism", "Promote")
+    end
+    if Config.AutoRankUpHunter then
+        fireBridge("General", "Hunter_License", "Promote")
+    end
+    if Config.AutoUpgradeRange then
+        fireBridge("General", "RangeUpgrade", "Upgrade")
+    end
+
+    -- Auto Merchant
+    if Config.AutoBuyMerchant then
+        for slotName, enabled in pairs(Config.MerchantSlots) do
+            if enabled then
+                fireBridge("General", "Merchant", "Buy", slotName)
+            end
+        end
+    end
+    if Config.AutoBuySlayerMerchant then
+        for i = 1, 8 do
+            fireBridge("General", "Slayer_Merchant", "Buy", i)
+        end
+    end
+
+    -- Auto Summon Star
+    if Config.AutoSummonStar then
+        local targetStar = Config.StarUseCurrentWorld and getCurrentMap() or Config.StarWorld
+        if targetStar and targetStar ~= "Lobby" and targetStar ~= "Infinite Castle" then
+            fireBridge("General", "Stars", "Multi", targetStar)
+        end
+    end
+
+    -- Auto Haki & Mount
+    if Config.AutoToggleHaki then
+        local char = LocalPlayer.Character
+        if char and not char:GetAttribute("Haki_Active") and data and data.Haki and data.Haki.Unlocked then
+            fireBridge("General", "Haki", "Toggle")
+        end
+    end
+    if Config.AutoUseMount then
+        local char = LocalPlayer.Character
+        if char and not char:GetAttribute("Mount_Loaded") and getCurrentMode() == nil then
+            fireBridge("General", "Mounts", "Use")
+        end
+    end
+end
+
+-- Auto Equip Best loop (separate slower timer)
+local lastEquipBest = 0
+local function stepEquipBest()
+    if Config.MasterPaused or not Config.AutoEquipBest then return end
+    local now = os.clock()
+    if now - lastEquipBest < (Config.AutoEquipBestInterval or 30) then return end
+    lastEquipBest = now
+    fireBridge("General", "AutoBest", "Equip", Config.AutoBestStat or "Damage")
+end
+
+--// NoClip & Anti-Void Heartbeat
+addConnection(RunService.Stepped:Connect(function()
+    if not Running or Config.MasterPaused then return end
+    local char, hrp = getChar()
+    if not char or not hrp then return end
+
+    local isFarming = Config.AutoFarmWorld or Config.AutoFarmRaid or Config.AutoFarmTrial or Config.AutoFarmTower or Config.AutoFarmDefense or Config.AutoFarmGlobalBoss or Config.AutoFarmHeianBoss
+    if Config.NoClip and isFarming then
+        for _, part in ipairs(char:GetDescendants()) do
+            if part:IsA("BasePart") and part.CanCollide then
+                part.CanCollide = false
+            end
+        end
+    end
+
+    if isFarming and (Config.AttackOffsetY or 0) > 1 then
+        hrp.AssemblyLinearVelocity = Vector3.zero
+    end
+
+    if Config.AntiVoid and hrp.Position.Y < -120 then
+        local server = Workspace:FindFirstChild("Server")
+        local spawns = server and server:FindFirstChild("Maps_Spawns")
+        local sp = spawns and spawns:FindFirstChild(getCurrentMap())
+        if sp then
+            hrp.AssemblyLinearVelocity = Vector3.zero
+            char:PivotTo(sp.CFrame + Vector3.new(0, 5, 0))
+        end
+    end
+end))
+
+--// Anti-AFK
+addConnection(LocalPlayer.Idled:Connect(function()
+    if Config.AntiAFK then
+        pcall(function()
+            VirtualUser:CaptureController()
+            VirtualUser:ClickButton2(Vector2.new())
+        end)
+    end
+end))
+
+--// FPS Booster
+local function applyFPSBoost(enabled)
+    pcall(function()
+        Lighting.GlobalShadows = not enabled
+        Lighting.FogEnd = enabled and 9e9 or 100000
+        for _, v in ipairs(Workspace:GetDescendants()) do
+            if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Smoke") or v:IsA("Fire") or v:IsA("Sparkles") then
+                v.Enabled = not enabled
+            elseif enabled and (v:IsA("Decal") or v:IsA("Texture")) then
+                v.Transparency = 1
+            end
+        end
+    end)
+end
+
+--// Main Automation Loops
+task.spawn(function()
+    while Running do
+        local ok, err = pcall(stepPriorityScheduler)
+        if not ok then
+            StatusState.ActiveActivity = "Err: " .. tostring(err):sub(1, 35)
+        end
+        task.wait(math.max(Config.AttackDelay or 0.12, 0.05))
+    end
+end)
+
+task.spawn(function()
+    while Running do
+        pcall(stepQoL)
+        pcall(stepEquipBest)
+        task.wait(0.25)
+    end
+end)
+
+-- ============================================================================
+--   UX / UI ENGINE: ABSOLUTE HUB (Glassmorphic Obsidian Design)
+-- ============================================================================
+local Theme = {
+    Bg = Color3.fromRGB(13, 15, 22),
+    Sidebar = Color3.fromRGB(17, 20, 29),
+    Card = Color3.fromRGB(22, 26, 38),
+    Elevated = Color3.fromRGB(30, 35, 50),
+    Border = Color3.fromRGB(46, 54, 78),
+    Accent = Color3.fromRGB(124, 92, 255),
+    AccentCyan = Color3.fromRGB(34, 211, 238),
+    Success = Color3.fromRGB(52, 211, 153),
+    Warning = Color3.fromRGB(251, 191, 36),
+    Danger = Color3.fromRGB(248, 113, 113),
+    Text = Color3.fromRGB(241, 245, 249),
+    SubText = Color3.fromRGB(148, 163, 184),
+    Muted = Color3.fromRGB(100, 116, 139),
+}
+
+local GuiParent = PlayerGui
+pcall(function()
+    if gethui then
+        GuiParent = gethui()
+    elseif game:GetService("CoreGui") then
+        GuiParent = game:GetService("CoreGui")
+    end
+end)
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = CORE_UI_NAME
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.Parent = GuiParent
+
+local function makeCorner(obj, radius)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, radius or 8)
+    c.Parent = obj
+    return c
+end
+
+local function makeStroke(obj, color, thickness, transparency)
+    local s = Instance.new("UIStroke")
+    s.Color = color or Theme.Border
+    s.Thickness = thickness or 1
+    s.Transparency = transparency or 0.35
+    s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    s.Parent = obj
+    return s
+end
+
+local function makePadding(obj, t, b, l, r)
+    local p = Instance.new("UIPadding")
+    p.PaddingTop = UDim.new(0, t or 8)
+    p.PaddingBottom = UDim.new(0, b or 8)
+    p.PaddingLeft = UDim.new(0, l or 10)
+    p.PaddingRight = UDim.new(0, r or 10)
+    p.Parent = obj
+    return p
+end
+
+local function makeDraggable(dragHandle, targetFrame)
+    local dragging, dragInput, dragStart, startPos = false, nil, nil, nil
+    dragHandle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = targetFrame.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+    dragHandle.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+    addConnection(UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            targetFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end))
+end
+
+-- Toast Container
+local ToastHolder = Instance.new("Frame")
+ToastHolder.Size = UDim2.new(0, 300, 1, -40)
+ToastHolder.Position = UDim2.new(1, -316, 0, 20)
+ToastHolder.BackgroundTransparency = 1
+ToastHolder.Parent = ScreenGui
+
+local ToastLayout = Instance.new("UIListLayout")
+ToastLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+ToastLayout.Padding = UDim.new(0, 8)
+ToastLayout.Parent = ToastHolder
+
+local function notify(title, msg, accent)
+    task.spawn(function()
+        local card = Instance.new("Frame")
+        card.Size = UDim2.new(1, 0, 0, 56)
+        card.BackgroundColor3 = Theme.Card
+        card.BackgroundTransparency = 0.05
+        card.Parent = ToastHolder
+        makeCorner(card, 10)
+        makeStroke(card, accent or Theme.Accent, 1, 0.2)
+
+        local bar = Instance.new("Frame")
+        bar.Size = UDim2.new(0, 4, 1, -12)
+        bar.Position = UDim2.new(0, 6, 0, 6)
+        bar.BackgroundColor3 = accent or Theme.Accent
+        bar.BorderSizePixel = 0
+        bar.Parent = card
+        makeCorner(bar, 2)
+
+        local tLbl = Instance.new("TextLabel")
+        tLbl.Size = UDim2.new(1, -24, 0, 18)
+        tLbl.Position = UDim2.new(0, 18, 0, 7)
+        tLbl.BackgroundTransparency = 1
+        tLbl.Font = Enum.Font.GothamBold
+        tLbl.TextSize = 13
+        tLbl.TextColor3 = Theme.Text
+        tLbl.TextXAlignment = Enum.TextXAlignment.Left
+        tLbl.Text = title
+        tLbl.Parent = card
+
+        local mLbl = Instance.new("TextLabel")
+        mLbl.Size = UDim2.new(1, -24, 0, 20)
+        mLbl.Position = UDim2.new(0, 18, 0, 27)
+        mLbl.BackgroundTransparency = 1
+        mLbl.Font = Enum.Font.Gotham
+        mLbl.TextSize = 11
+        mLbl.TextColor3 = Theme.SubText
+        mLbl.TextXAlignment = Enum.TextXAlignment.Left
+        mLbl.TextTruncate = Enum.TextTruncate.AtEnd
+        mLbl.Text = msg
+        mLbl.Parent = card
+
+        task.wait(3)
+        if card and card.Parent then
+            TweenService:Create(card, TweenInfo.new(0.25), {BackgroundTransparency = 1}):Play()
+            task.wait(0.25)
+            card:Destroy()
+        end
+    end)
+end
+
+-- Floating Restore Pill (visible when minimized)
+local MiniPill = Instance.new("TextButton")
+MiniPill.Size = UDim2.new(0, 150, 0, 38)
+MiniPill.Position = UDim2.new(0, 20, 0.5, -19)
+MiniPill.BackgroundColor3 = Theme.Sidebar
+MiniPill.Text = ""
+MiniPill.Visible = false
+MiniPill.AutoButtonColor = false
+MiniPill.Parent = ScreenGui
+makeCorner(MiniPill, 19)
+makeStroke(MiniPill, Theme.Accent, 1.5, 0.1)
+makeDraggable(MiniPill, MiniPill)
+
+local MiniDot = Instance.new("Frame")
+MiniDot.Size = UDim2.new(0, 10, 0, 10)
+MiniDot.Position = UDim2.new(0, 14, 0.5, -5)
+MiniDot.BackgroundColor3 = Theme.Success
+MiniDot.BorderSizePixel = 0
+MiniDot.Parent = MiniPill
+makeCorner(MiniDot, 5)
+
+local MiniText = Instance.new("TextLabel")
+MiniText.Size = UDim2.new(1, -34, 1, 0)
+MiniText.Position = UDim2.new(0, 30, 0, 0)
+MiniText.BackgroundTransparency = 1
+MiniText.Font = Enum.Font.GothamBold
+MiniText.TextSize = 12
+MiniText.TextColor3 = Theme.Text
+MiniText.TextXAlignment = Enum.TextXAlignment.Left
+MiniText.Text = "ABSOLUTE HUB"
+MiniText.Parent = MiniPill
+
+-- Main Window
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 820, 0, 540)
+MainFrame.Position = UDim2.new(0.5, -410, 0.5, -270)
+MainFrame.BackgroundColor3 = Theme.Bg
+MainFrame.BorderSizePixel = 0
+MainFrame.ClipsDescendants = true
+MainFrame.Parent = ScreenGui
+makeCorner(MainFrame, 14)
+makeStroke(MainFrame, Theme.Border, 1.2, 0.2)
+
+-- Top Header Bar
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1, 0, 0, 52)
+Header.BackgroundColor3 = Theme.Sidebar
+Header.BorderSizePixel = 0
+Header.Parent = MainFrame
+makeDraggable(Header, MainFrame)
+
+local HeaderLine = Instance.new("Frame")
+HeaderLine.Size = UDim2.new(1, 0, 0, 1)
+HeaderLine.Position = UDim2.new(0, 0, 1, -1)
+HeaderLine.BackgroundColor3 = Theme.Border
+HeaderLine.BorderSizePixel = 0
+HeaderLine.Parent = Header
+
+local BrandBadge = Instance.new("Frame")
+BrandBadge.Size = UDim2.new(0, 30, 0, 30)
+BrandBadge.Position = UDim2.new(0, 14, 0.5, -15)
+BrandBadge.BackgroundColor3 = Theme.Accent
+BrandBadge.BorderSizePixel = 0
+BrandBadge.Parent = Header
+makeCorner(BrandBadge, 8)
+
+local BrandGrad = Instance.new("UIGradient")
+BrandGrad.Color = ColorSequence.new(Theme.Accent, Theme.AccentCyan)
+BrandGrad.Rotation = 45
+BrandGrad.Parent = BrandBadge
+
+local BrandGlyph = Instance.new("TextLabel")
+BrandGlyph.Size = UDim2.new(1, 0, 1, 0)
+BrandGlyph.BackgroundTransparency = 1
+BrandGlyph.Font = Enum.Font.GothamBlack
+BrandGlyph.TextSize = 16
+BrandGlyph.TextColor3 = Color3.new(1, 1, 1)
+BrandGlyph.Text = "A"
+BrandGlyph.Parent = BrandBadge
+
+local TitleLbl = Instance.new("TextLabel")
+TitleLbl.Size = UDim2.new(0, 160, 0, 20)
+TitleLbl.Position = UDim2.new(0, 54, 0, 8)
+TitleLbl.BackgroundTransparency = 1
+TitleLbl.Font = Enum.Font.GothamBlack
+TitleLbl.TextSize = 15
+TitleLbl.TextColor3 = Theme.Text
+TitleLbl.TextXAlignment = Enum.TextXAlignment.Left
+TitleLbl.Text = "ABSOLUTE HUB"
+TitleLbl.Parent = Header
+
+local SubTitleLbl = Instance.new("TextLabel")
+SubTitleLbl.Size = UDim2.new(0, 190, 0, 14)
+SubTitleLbl.Position = UDim2.new(0, 54, 0, 29)
+SubTitleLbl.BackgroundTransparency = 1
+SubTitleLbl.Font = Enum.Font.Gotham
+SubTitleLbl.TextSize = 11
+SubTitleLbl.TextColor3 = Theme.AccentCyan
+SubTitleLbl.TextXAlignment = Enum.TextXAlignment.Left
+SubTitleLbl.Text = "v2.0  •  All Worlds & Raids"
+SubTitleLbl.Parent = Header
+
+-- Header Live Status Pill
+local StatusPill = Instance.new("Frame")
+StatusPill.Size = UDim2.new(0, 290, 0, 30)
+StatusPill.Position = UDim2.new(0.5, -90, 0.5, -15)
+StatusPill.BackgroundColor3 = Theme.Card
+StatusPill.Parent = Header
+makeCorner(StatusPill, 15)
+makeStroke(StatusPill, Theme.Border, 1, 0.4)
+
+local StatusDot = Instance.new("Frame")
+StatusDot.Size = UDim2.new(0, 8, 0, 8)
+StatusDot.Position = UDim2.new(0, 12, 0.5, -4)
+StatusDot.BackgroundColor3 = Theme.Success
+StatusDot.BorderSizePixel = 0
+StatusDot.Parent = StatusPill
+makeCorner(StatusDot, 4)
+
+local StatusPillText = Instance.new("TextLabel")
+StatusPillText.Size = UDim2.new(1, -28, 1, 0)
+StatusPillText.Position = UDim2.new(0, 26, 0, 0)
+StatusPillText.BackgroundTransparency = 1
+StatusPillText.Font = Enum.Font.GothamMedium
+StatusPillText.TextSize = 11
+StatusPillText.TextColor3 = Theme.Text
+StatusPillText.TextXAlignment = Enum.TextXAlignment.Left
+StatusPillText.TextTruncate = Enum.TextTruncate.AtEnd
+StatusPillText.Text = "Idle / Scanning"
+StatusPillText.Parent = StatusPill
+
+-- Header Quick Master Pause Button
+local MasterPauseBtn = Instance.new("TextButton")
+MasterPauseBtn.Size = UDim2.new(0, 108, 0, 30)
+MasterPauseBtn.Position = UDim2.new(1, -186, 0.5, -15)
+MasterPauseBtn.BackgroundColor3 = Config.MasterPaused and Theme.Warning or Theme.Elevated
+MasterPauseBtn.Font = Enum.Font.GothamBold
+MasterPauseBtn.TextSize = 11
+MasterPauseBtn.TextColor3 = Config.MasterPaused and Color3.new(0, 0, 0) or Theme.Text
+MasterPauseBtn.Text = Config.MasterPaused and "▶ RESUME" or "⏸ PAUSE ALL"
+MasterPauseBtn.AutoButtonColor = false
+MasterPauseBtn.Parent = Header
+makeCorner(MasterPauseBtn, 8)
+makeStroke(MasterPauseBtn, Theme.Border, 1, 0.3)
+
+MasterPauseBtn.MouseButton1Click:Connect(function()
+    Config.MasterPaused = not Config.MasterPaused
+    MasterPauseBtn.BackgroundColor3 = Config.MasterPaused and Theme.Warning or Theme.Elevated
+    MasterPauseBtn.TextColor3 = Config.MasterPaused and Color3.new(0, 0, 0) or Theme.Text
+    MasterPauseBtn.Text = Config.MasterPaused and "▶ RESUME" or "⏸ PAUSE ALL"
+    notify("Absolute Hub", Config.MasterPaused and "All automation PAUSED" or "Automation RESUMED", Config.MasterPaused and Theme.Warning or Theme.Success)
+end)
+
+-- Minimize & Close Buttons
+local MinBtn = Instance.new("TextButton")
+MinBtn.Size = UDim2.new(0, 30, 0, 30)
+MinBtn.Position = UDim2.new(1, -70, 0.5, -15)
+MinBtn.BackgroundColor3 = Theme.Elevated
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.TextSize = 14
+MinBtn.TextColor3 = Theme.Text
+MinBtn.Text = "—"
+MinBtn.Parent = Header
+makeCorner(MinBtn, 8)
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+CloseBtn.Position = UDim2.new(1, -36, 0.5, -15)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(65, 28, 36)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 13
+CloseBtn.TextColor3 = Theme.Danger
+CloseBtn.Text = "✕"
+CloseBtn.Parent = Header
+makeCorner(CloseBtn, 8)
+
+local function setMinimized(state)
+    MainFrame.Visible = not state
+    MiniPill.Visible = state
+end
+
+MinBtn.MouseButton1Click:Connect(function()
+    setMinimized(true)
+end)
+MiniPill.MouseButton1Click:Connect(function()
+    setMinimized(false)
+end)
+
+local function fullUnload()
+    Running = false
+    Config.MasterPaused = true
+    cancelTween()
+    applyRaidBarrierBypass(false)
+    for _, c in ipairs(Connections) do
+        pcall(function() c:Disconnect() end)
+    end
+    table.clear(Connections)
+    if ScreenGui and ScreenGui.Parent then
+        ScreenGui:Destroy()
+    end
+end
+
+if getgenv then
+    getgenv().AbsoluteHubCleanup = fullUnload
+end
+
+CloseBtn.MouseButton1Click:Connect(fullUnload)
+
+addConnection(UserInputService.InputBegan:Connect(function(input, gp)
+    if gp then return end
+    local ok, kc = pcall(function() return Enum.KeyCode[Config.UIKeybind] end)
+    if ok and kc and input.KeyCode == kc then
+        setMinimized(MainFrame.Visible)
+    end
+end))
+
+-- Left Sidebar & Content Area
+local Sidebar = Instance.new("Frame")
+Sidebar.Size = UDim2.new(0, 178, 1, -52)
+Sidebar.Position = UDim2.new(0, 0, 0, 52)
+Sidebar.BackgroundColor3 = Theme.Sidebar
+Sidebar.BorderSizePixel = 0
+Sidebar.Parent = MainFrame
+
+local SideDivider = Instance.new("Frame")
+SideDivider.Size = UDim2.new(0, 1, 1, 0)
+SideDivider.Position = UDim2.new(1, -1, 0, 0)
+SideDivider.BackgroundColor3 = Theme.Border
+SideDivider.BorderSizePixel = 0
+SideDivider.Parent = Sidebar
+
+local SideList = Instance.new("ScrollingFrame")
+SideList.Size = UDim2.new(1, 0, 1, -46)
+SideList.BackgroundTransparency = 1
+SideList.ScrollBarThickness = 0
+SideList.CanvasSize = UDim2.new(0, 0, 0, 0)
+SideList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+SideList.Parent = Sidebar
+makePadding(SideList, 12, 12, 10, 10)
+
+local SideLayout = Instance.new("UIListLayout")
+SideLayout.Padding = UDim.new(0, 6)
+SideLayout.Parent = SideList
+
+local SideFooter = Instance.new("TextLabel")
+SideFooter.Size = UDim2.new(1, -20, 0, 32)
+SideFooter.Position = UDim2.new(0, 10, 1, -38)
+SideFooter.BackgroundColor3 = Theme.Card
+SideFooter.Font = Enum.Font.GothamMedium
+SideFooter.TextSize = 10
+SideFooter.TextColor3 = Theme.SubText
+SideFooter.Text = "Toggle UI: " .. (Config.UIKeybind or "RightShift")
+SideFooter.Parent = Sidebar
+makeCorner(SideFooter, 8)
+
+local ContentHolder = Instance.new("Frame")
+ContentHolder.Size = UDim2.new(1, -178, 1, -52)
+ContentHolder.Position = UDim2.new(0, 178, 0, 52)
+ContentHolder.BackgroundTransparency = 1
+ContentHolder.Parent = MainFrame
+
+--// UI Component Builder Library
+local Tabs = {}
+local TabButtons = {}
+local ActiveTabName = nil
+local UIRefreshCallbacks = {}
+
+local function registerRefresh(fn)
+    table.insert(UIRefreshCallbacks, fn)
+end
+
+local function refreshAllUI()
+    for _, fn in ipairs(UIRefreshCallbacks) do
+        pcall(fn)
+    end
+end
+
+local function createTab(name, icon)
+    local page = Instance.new("ScrollingFrame")
+    page.Size = UDim2.new(1, 0, 1, 0)
+    page.BackgroundTransparency = 1
+    page.ScrollBarThickness = 4
+    page.ScrollBarImageColor3 = Theme.Accent
+    page.CanvasSize = UDim2.new(0, 0, 0, 0)
+    page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    page.Visible = false
+    page.Parent = ContentHolder
+    makePadding(page, 14, 18, 16, 16)
+
+    local layout = Instance.new("UIListLayout")
+    layout.Padding = UDim.new(0, 10)
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Parent = page
+
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, 38)
+    btn.BackgroundColor3 = Theme.Sidebar
+    btn.AutoButtonColor = false
+    btn.Text = ""
+    btn.Parent = SideList
+    makeCorner(btn, 9)
+
+    local ind = Instance.new("Frame")
+    ind.Size = UDim2.new(0, 3, 0, 20)
+    ind.Position = UDim2.new(0, 4, 0.5, -10)
+    ind.BackgroundColor3 = Theme.Accent
+    ind.Visible = false
+    ind.BorderSizePixel = 0
+    ind.Parent = btn
+    makeCorner(ind, 2)
+
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, -18, 1, 0)
+    lbl.Position = UDim2.new(0, 14, 0, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.Font = Enum.Font.GothamSemibold
+    lbl.TextSize = 12
+    lbl.TextColor3 = Theme.SubText
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.Text = (icon and (icon .. "  ") or "") .. name
+    lbl.Parent = btn
+
+    Tabs[name] = page
+    TabButtons[name] = {Btn = btn, Ind = ind, Lbl = lbl}
+
+    btn.MouseButton1Click:Connect(function()
+        for tName, p in pairs(Tabs) do
+            p.Visible = (tName == name)
+            local tb = TabButtons[tName]
+            if tName == name then
+                TweenService:Create(tb.Btn, TweenInfo.new(0.15), {BackgroundColor3 = Theme.Elevated}):Play()
+                tb.Ind.Visible = true
+                tb.Lbl.TextColor3 = Theme.Text
+            else
+                TweenService:Create(tb.Btn, TweenInfo.new(0.15), {BackgroundColor3 = Theme.Sidebar}):Play()
+                tb.Ind.Visible = false
+                tb.Lbl.TextColor3 = Theme.SubText
+            end
+        end
+        ActiveTabName = name
+    end)
+
+    if not ActiveTabName then
+        ActiveTabName = name
+        page.Visible = true
+        btn.BackgroundColor3 = Theme.Elevated
+        ind.Visible = true
+        lbl.TextColor3 = Theme.Text
+    end
+
+    return page
+end
+
+local function createSection(parent, title, subtitle)
+    local card = Instance.new("Frame")
+    card.Size = UDim2.new(1, 0, 0, 0)
+    card.AutomaticSize = Enum.AutomaticSize.Y
+    card.BackgroundColor3 = Theme.Card
+    card.Parent = parent
+    makeCorner(card, 11)
+    makeStroke(card, Theme.Border, 1, 0.45)
+    makePadding(card, 12, 12, 14, 14)
+
+    local lay = Instance.new("UIListLayout")
+    lay.Padding = UDim.new(0, 8)
+    lay.SortOrder = Enum.SortOrder.LayoutOrder
+    lay.Parent = card
+
+    local headerBox = Instance.new("Frame")
+    headerBox.Size = UDim2.new(1, 0, 0, subtitle and 32 or 20)
+    headerBox.BackgroundTransparency = 1
+    headerBox.LayoutOrder = 0
+    headerBox.Parent = card
+
+    local tLbl = Instance.new("TextLabel")
+    tLbl.Size = UDim2.new(1, 0, 0, 18)
+    tLbl.BackgroundTransparency = 1
+    tLbl.Font = Enum.Font.GothamBold
+    tLbl.TextSize = 13
+    tLbl.TextColor3 = Theme.Text
+    tLbl.TextXAlignment = Enum.TextXAlignment.Left
+    tLbl.Text = title
+    tLbl.Parent = headerBox
+
+    if subtitle then
+        local sLbl = Instance.new("TextLabel")
+        sLbl.Size = UDim2.new(1, 0, 0, 14)
+        sLbl.Position = UDim2.new(0, 0, 0, 18)
+        sLbl.BackgroundTransparency = 1
+        sLbl.Font = Enum.Font.Gotham
+        sLbl.TextSize = 11
+        sLbl.TextColor3 = Theme.SubText
+        sLbl.TextXAlignment = Enum.TextXAlignment.Left
+        sLbl.Text = subtitle
+        sLbl.Parent = headerBox
+    end
+
+    return card
+end
+
+local function createToggle(parent, title, desc, getter, setter)
+    local row = Instance.new("Frame")
+    row.Size = UDim2.new(1, 0, 0, desc and 46 or 34)
+    row.BackgroundColor3 = Theme.Elevated
+    row.BackgroundTransparency = 0.35
+    row.Parent = parent
+    makeCorner(row, 8)
+
+    local tLbl = Instance.new("TextLabel")
+    tLbl.Size = UDim2.new(1, -72, 0, 18)
+    tLbl.Position = UDim2.new(0, 12, 0, desc and 6 or 8)
+    tLbl.BackgroundTransparency = 1
+    tLbl.Font = Enum.Font.GothamSemibold
+    tLbl.TextSize = 12
+    tLbl.TextColor3 = Theme.Text
+    tLbl.TextXAlignment = Enum.TextXAlignment.Left
+    tLbl.Text = title
+    tLbl.Parent = row
+
+    if desc then
+        local dLbl = Instance.new("TextLabel")
+        dLbl.Size = UDim2.new(1, -72, 0, 14)
+        dLbl.Position = UDim2.new(0, 12, 0, 25)
+        dLbl.BackgroundTransparency = 1
+        dLbl.Font = Enum.Font.Gotham
+        dLbl.TextSize = 10
+        dLbl.TextColor3 = Theme.SubText
+        dLbl.TextXAlignment = Enum.TextXAlignment.Left
+        dLbl.TextTruncate = Enum.TextTruncate.AtEnd
+        dLbl.Text = desc
+        dLbl.Parent = row
+    end
+
+    local switch = Instance.new("TextButton")
+    switch.Size = UDim2.new(0, 44, 0, 22)
+    switch.Position = UDim2.new(1, -56, 0.5, -11)
+    switch.Text = ""
+    switch.AutoButtonColor = false
+    switch.Parent = row
+    makeCorner(switch, 11)
+
+    local knob = Instance.new("Frame")
+    knob.Size = UDim2.new(0, 16, 0, 16)
+    knob.BackgroundColor3 = Color3.new(1, 1, 1)
+    knob.BorderSizePixel = 0
+    knob.Parent = switch
+    makeCorner(knob, 8)
+
+    local function sync(anim)
+        local val = getter() == true
+        local targetColor = val and Theme.Accent or Color3.fromRGB(52, 58, 76)
+        local targetPos = val and UDim2.new(1, -19, 0.5, -8) or UDim2.new(0, 3, 0.5, -8)
+        if anim then
+            TweenService:Create(switch, TweenInfo.new(0.16), {BackgroundColor3 = targetColor}):Play()
+            TweenService:Create(knob, TweenInfo.new(0.16, Enum.EasingStyle.Quad), {Position = targetPos}):Play()
+        else
+            switch.BackgroundColor3 = targetColor
+            knob.Position = targetPos
+        end
+    end
+
+    sync(false)
+    registerRefresh(function() sync(false) end)
+
+    switch.MouseButton1Click:Connect(function()
+        local nextVal = not (getter() == true)
+        setter(nextVal)
+        sync(true)
+    end)
+
+    return row, sync
+end
+
+local function createButton(parent, label, color, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, 34)
+    btn.BackgroundColor3 = color or Theme.Accent
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 12
+    btn.TextColor3 = Color3.new(1, 1, 1)
+    btn.Text = label
+    btn.AutoButtonColor = false
+    btn.Parent = parent
+    makeCorner(btn, 8)
+
+    btn.MouseEnter:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.12), {BackgroundTransparency = 0.15}):Play()
+    end)
+    btn.MouseLeave:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.12), {BackgroundTransparency = 0}):Play()
+    end)
+    btn.MouseButton1Click:Connect(function()
+        pcall(callback)
+    end)
+    return btn
+end
+
+local function createStepper(parent, title, minVal, maxVal, step, getter, setter, suffix)
+    local row = Instance.new("Frame")
+    row.Size = UDim2.new(1, 0, 0, 36)
+    row.BackgroundColor3 = Theme.Elevated
+    row.BackgroundTransparency = 0.35
+    row.Parent = parent
+    makeCorner(row, 8)
+
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, -150, 1, 0)
+    lbl.Position = UDim2.new(0, 12, 0, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.Font = Enum.Font.GothamSemibold
+    lbl.TextSize = 12
+    lbl.TextColor3 = Theme.Text
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.Text = title
+    lbl.Parent = row
+
+    local minusBtn = Instance.new("TextButton")
+    minusBtn.Size = UDim2.new(0, 26, 0, 24)
+    minusBtn.Position = UDim2.new(1, -126, 0.5, -12)
+    minusBtn.BackgroundColor3 = Theme.Card
+    minusBtn.Font = Enum.Font.GothamBold
+    minusBtn.TextSize = 14
+    minusBtn.TextColor3 = Theme.Text
+    minusBtn.Text = "-"
+    minusBtn.Parent = row
+    makeCorner(minusBtn, 6)
+
+    local valLbl = Instance.new("TextLabel")
+    valLbl.Size = UDim2.new(0, 62, 0, 24)
+    valLbl.Position = UDim2.new(1, -96, 0.5, -12)
+    valLbl.BackgroundTransparency = 1
+    valLbl.Font = Enum.Font.GothamBold
+    valLbl.TextSize = 12
+    valLbl.TextColor3 = Theme.AccentCyan
+    valLbl.Parent = row
+
+    local plusBtn = Instance.new("TextButton")
+    plusBtn.Size = UDim2.new(0, 26, 0, 24)
+    plusBtn.Position = UDim2.new(1, -32, 0.5, -12)
+    plusBtn.BackgroundColor3 = Theme.Card
+    plusBtn.Font = Enum.Font.GothamBold
+    plusBtn.TextSize = 14
+    plusBtn.TextColor3 = Theme.Text
+    plusBtn.Text = "+"
+    plusBtn.Parent = row
+    makeCorner(plusBtn, 6)
+
+    local function sync()
+        local v = tonumber(getter()) or minVal
+        valLbl.Text = string.format("%g", math.floor(v * 100 + 0.5) / 100) .. (suffix or "")
+    end
+    sync()
+    registerRefresh(sync)
+
+    minusBtn.MouseButton1Click:Connect(function()
+        local v = math.clamp((tonumber(getter()) or minVal) - step, minVal, maxVal)
+        setter(v)
+        sync()
+    end)
+    plusBtn.MouseButton1Click:Connect(function()
+        local v = math.clamp((tonumber(getter()) or minVal) + step, minVal, maxVal)
+        setter(v)
+        sync()
+    end)
+    return row
+end
+
+local function createDropdown(parent, title, options, getter, setter, onChanged)
+    local holder = Instance.new("Frame")
+    holder.Size = UDim2.new(1, 0, 0, 38)
+    holder.AutomaticSize = Enum.AutomaticSize.Y
+    holder.BackgroundColor3 = Theme.Elevated
+    holder.BackgroundTransparency = 0.35
+    holder.Parent = parent
+    makeCorner(holder, 8)
+
+    local topBtn = Instance.new("TextButton")
+    topBtn.Size = UDim2.new(1, 0, 0, 38)
+    topBtn.BackgroundTransparency = 1
+    topBtn.Text = ""
+    topBtn.Parent = holder
+
+    local tLbl = Instance.new("TextLabel")
+    tLbl.Size = UDim2.new(0.55, 0, 1, 0)
+    tLbl.Position = UDim2.new(0, 12, 0, 0)
+    tLbl.BackgroundTransparency = 1
+    tLbl.Font = Enum.Font.GothamSemibold
+    tLbl.TextSize = 12
+    tLbl.TextColor3 = Theme.Text
+    tLbl.TextXAlignment = Enum.TextXAlignment.Left
+    tLbl.Text = title
+    tLbl.Parent = topBtn
+
+    local selLbl = Instance.new("TextLabel")
+    selLbl.Size = UDim2.new(0.45, -24, 1, 0)
+    selLbl.Position = UDim2.new(0.55, 0, 0, 0)
+    selLbl.BackgroundTransparency = 1
+    selLbl.Font = Enum.Font.GothamBold
+    selLbl.TextSize = 11
+    selLbl.TextColor3 = Theme.AccentCyan
+    selLbl.TextXAlignment = Enum.TextXAlignment.Right
+    selLbl.Text = tostring(getter()) .. "  ▾"
+    selLbl.Parent = topBtn
+
+    local listFrame = Instance.new("Frame")
+    listFrame.Size = UDim2.new(1, -16, 0, 0)
+    listFrame.Position = UDim2.new(0, 8, 0, 40)
+    listFrame.AutomaticSize = Enum.AutomaticSize.Y
+    listFrame.BackgroundTransparency = 1
+    listFrame.Visible = false
+    listFrame.Parent = holder
+
+    local lay = Instance.new("UIListLayout")
+    lay.Padding = UDim.new(0, 4)
+    lay.Parent = listFrame
+    makePadding(listFrame, 0, 8, 0, 0)
+
+    local function buildOptions(newOpts)
+        for _, ch in ipairs(listFrame:GetChildren()) do
+            if ch:IsA("TextButton") then ch:Destroy() end
+        end
+        for _, opt in ipairs(newOpts) do
+            local ob = Instance.new("TextButton")
+            ob.Size = UDim2.new(1, 0, 0, 28)
+            ob.BackgroundColor3 = Theme.Card
+            ob.Font = Enum.Font.GothamMedium
+            ob.TextSize = 11
+            ob.TextColor3 = (getter() == opt) and Theme.AccentCyan or Theme.Text
+            ob.Text = tostring(opt)
+            ob.Parent = listFrame
+            makeCorner(ob, 6)
+
+            ob.MouseButton1Click:Connect(function()
+                setter(opt)
+                selLbl.Text = tostring(opt) .. "  ▾"
+                listFrame.Visible = false
+                if onChanged then pcall(onChanged, opt) end
+            end)
+        end
+    end
+
+    buildOptions(options)
+    registerRefresh(function()
+        selLbl.Text = tostring(getter()) .. "  ▾"
+    end)
+
+    topBtn.MouseButton1Click:Connect(function()
+        listFrame.Visible = not listFrame.Visible
+        selLbl.Text = tostring(getter()) .. (listFrame.Visible and "  ▴" or "  ▾")
+    end)
+
+    return holder, buildOptions
+end
+
+-- ============================================================================
+--   BUILD ALL TABS
+-- ============================================================================
+local TabDash = createTab("Dashboard", "⚡")
+local TabRaids = createTab("Raids", "⚔️")
+local TabWorlds = createTab("Worlds", "🌍")
+local TabPriorities = createTab("Priorities", "🎯")
+local TabGamemodes = createTab("Gamemodes", "🏯")
+local TabQoL = createTab("Auto & QoL", "✨")
+local TabTeleport = createTab("Teleport", "🌀")
+local TabSettings = createTab("Settings", "⚙️")
+
+--// TAB 1: DASHBOARD
+local DashStatusSec = createSection(TabDash, "Live Telemetry & Quick Master Controls", "ภาพรวมการทำงานของระบบทั้งหมดในขณะนี้")
+local DashInfoLbl = Instance.new("TextLabel")
+DashInfoLbl.Size = UDim2.new(1, 0, 0, 56)
+DashInfoLbl.BackgroundColor3 = Theme.Elevated
+DashInfoLbl.BackgroundTransparency = 0.25
+DashInfoLbl.Font = Enum.Font.GothamMedium
+DashInfoLbl.TextSize = 12
+DashInfoLbl.TextColor3 = Theme.Text
+DashInfoLbl.TextXAlignment = Enum.TextXAlignment.Left
+DashInfoLbl.TextYAlignment = Enum.TextYAlignment.Center
+DashInfoLbl.Parent = DashStatusSec
+makeCorner(DashInfoLbl, 8)
+makePadding(DashInfoLbl, 6, 6, 12, 12)
+
+local DashQuickSec = createSection(TabDash, "Quick Switches (สวิตช์เปิด-ปิดระบบหลัก)", "เปิดหรือปิดระบบสำคัญได้ทันทีจากหน้านี้")
+createToggle(DashQuickSec, "Auto Join Jujutsu Raid (ออโต้จอยดันจุจุตสึ)", "สแกนหาห้อง Jujutsu Raid ที่กำลังรอและเข้าร่วมอัตโนมัติ (ฟรีไม่เสียคีย์)", function() return Config.AutoJoinJujutsuRaid end, function(v) Config.AutoJoinJujutsuRaid = v refreshAllUI() end)
+createToggle(DashQuickSec, "Auto Join All Raids (ออโต้จอยทุก Raid)", "เข้าทุก Raid ที่เปิดอยู่ตามลำดับ Priorities", function() return Config.AutoJoinAllRaids end, function(v) Config.AutoJoinAllRaids = v refreshAllUI() end)
+createToggle(DashQuickSec, "Auto Farm Inside Raid (ออโต้ฟาร์มใน Raid)", "วาปตีมอนใน Raid + ทะลุบาเรีย + จัดการบอสอัตโนมัติ", function() return Config.AutoFarmRaid end, function(v) Config.AutoFarmRaid = v refreshAllUI() end)
+createToggle(DashQuickSec, "Auto Farm Selected World (ออโต้ฟาร์มแมพ)", "วาปตีมอนตาม World ที่เลือกอัตโนมัติ", function() return Config.AutoFarmWorld end, function(v) Config.AutoFarmWorld = v refreshAllUI() end)
+createToggle(DashQuickSec, "Priority Scheduler (ระบบจัดลำดับความสำคัญ)", "สลับไปทำกิจกรรมที่ Priority สูงกว่าอัตโนมัติ", function() return Config.ActivityPriorityEnabled end, function(v) Config.ActivityPriorityEnabled = v refreshAllUI() end)
+createToggle(DashQuickSec, "Auto Collect Drops (เก็บของตกอัตโนมัติ)", "เก็บไอเทม/เหรียญ/Shards ที่ดรอปทันที", function() return Config.AutoCollectDrops end, function(v) Config.AutoCollectDrops = v refreshAllUI() end)
+
+--// TAB 2: RAIDS
+local RaidJoinSec = createSection(TabRaids, "Auto Join Raid (ระบบออโต้จอยทุก Raid)", "รองรับ Jujutsu Raid (StationKey), Ninja Village Raid และ Solo City Raid")
+createToggle(RaidJoinSec, "Auto Join Jujutsu Raid", "เข้าร่วมห้อง Jujutsu High ทันทีที่มีคนเปิด (Creator_Pays_Only = ฟรี)", function() return Config.AutoJoinJujutsuRaid end, function(v) Config.AutoJoinJujutsuRaid = v end)
+createToggle(RaidJoinSec, "Auto Join All Enabled Raids", "เข้าร่วมทุก Raid ด้านล่างที่เปิดใช้งานอยู่", function() return Config.AutoJoinAllRaids end, function(v) Config.AutoJoinAllRaids = v end)
+createToggle(RaidJoinSec, "Auto Join Open Rooms", "สแกนห้อง Queue ใน ReplicatedStorage.Gamemodes.Raid.Rooms", function() return Config.AutoJoinOpenRooms end, function(v) Config.AutoJoinOpenRooms = v end)
+createToggle(RaidJoinSec, "Auto Create Room (ใช้ Key สร้างห้องเอง)", "สร้างห้องอัตโนมัติหากไม่มีห้องเปิดอยู่และมีกุญแจ (StationKey/RaidKey/SoloKey)", function() return Config.AutoCreateRaid end, function(v) Config.AutoCreateRaid = v end)
+
+local RaidSelectSec = createSection(TabRaids, "Enable / Disable Specific Raids (เลือกเปิดปิดราย Raid)", "เลือกว่าต้องการให้ออโต้จอย Raid ไหนบ้าง")
+for _, rId in ipairs({"Jujutsu High", "Ninja Village", "Solo City"}) do
+    local info = RaidCatalog[rId]
+    createToggle(RaidSelectSec, info.Display .. " (" .. rId .. ")", "Key: " .. (info.KeyName or "None") .. (info.CreatorPaysOnly and " | Join Free" or ""), function() return Config.RaidEnabled[rId] end, function(v) Config.RaidEnabled[rId] = v end)
+end
+
+local RaidFarmSec = createSection(TabRaids, "Auto Farm Inside Raid (ระบบฟาร์มและตีมอนใน Raid)", "ทำงานทันทีเมื่อเข้าสู่โหมด Raid")
+createToggle(RaidFarmSec, "Auto Farm Raid Enemies", "วาปตีมอนทุก Room (Room1 -> Room2 -> Room3) จนจบ Raid", function() return Config.AutoFarmRaid end, function(v) Config.AutoFarmRaid = v end)
+createToggle(RaidFarmSec, "Bypass Raid Barriers", "ปิดการชนของบาเรีย Raid อัตโนมัติ ไม่ติดกำแพงระหว่างห้อง", function() return Config.RaidBarrierBypass end, function(v) Config.RaidBarrierBypass = v applyRaidBarrierBypass(v) end)
+createToggle(RaidFarmSec, "Prioritize Raid Boss (ตีบอสก่อนเมื่อบาเรียแตก)", "โฟกัสบอส (Mazorage / Madare / SoloCityBoss) ทันทีที่ปลดล็อก", function() return Config.RaidPrioritizeBoss end, function(v) Config.RaidPrioritizeBoss = v end)
+
+local RaidActionSec = createSection(TabRaids, "Manual Raid Actions & Live Rooms", "ดูห้องที่เปิดอยู่ตอนนี้หรือกดเข้า-ออกด้วยตัวเอง")
+local LiveRoomsLbl = Instance.new("TextLabel")
+LiveRoomsLbl.Size = UDim2.new(1, 0, 0, 48)
+LiveRoomsLbl.BackgroundColor3 = Theme.Elevated
+LiveRoomsLbl.BackgroundTransparency = 0.35
+LiveRoomsLbl.Font = Enum.Font.Gotham
+LiveRoomsLbl.TextSize = 11
+LiveRoomsLbl.TextColor3 = Theme.SubText
+LiveRoomsLbl.TextXAlignment = Enum.TextXAlignment.Left
+LiveRoomsLbl.Text = "Scanning active Raid rooms..."
+LiveRoomsLbl.Parent = RaidActionSec
+makeCorner(LiveRoomsLbl, 8)
+makePadding(LiveRoomsLbl, 6, 6, 12, 12)
+
+createButton(RaidActionSec, "⚡ Scan & Join Jujutsu Raid Now", Theme.Accent, function()
+    local rm = findOpenRaidRoom("Jujutsu High")
+    if rm then
+        fireBridge("Gamemodes", "Raid", "Join", rm.Name)
+        notify("Jujutsu Raid", "Joining room by " .. tostring(rm:GetAttribute("OwnerName")), Theme.Success)
+    else
+        notify("Jujutsu Raid", "No open Jujutsu Raid queue rooms right now", Theme.Warning)
+    end
+end)
+createButton(RaidActionSec, "🔑 Create Jujutsu Raid Room (1x Station Key)", Color3.fromRGB(88, 60, 180), function()
+    fireBridge("Gamemodes", "Raid", "Create", "Jujutsu High")
+    notify("Jujutsu Raid", "Sent Create Jujutsu Raid request", Theme.AccentCyan)
+end)
+createButton(RaidActionSec, "🚪 Leave Current Raid", Theme.Danger, function()
+    fireBridge("Gamemodes", "Raid", "Leave")
+end)
+
+--// TAB 3: WORLDS
+local WorldFarmSec = createSection(TabWorlds, "All Worlds Auto Farm (ระบบวาปตีมอนทุก World)", "รองรับครบทั้ง 9 World หลัก + Infinite Castle + Lobby")
+createToggle(WorldFarmSec, "Enable World Auto Farm", "วาปตีมอนตาม World และรายชื่อมอนสเตอร์ที่เลือกไว้", function() return Config.AutoFarmWorld end, function(v) Config.AutoFarmWorld = v end)
+createToggle(WorldFarmSec, "Auto Use Current World (ฟาร์มแมพที่ยืนอยู่)", "ไม่ต้องสลับ World อัตโนมัติ ฟาร์มเฉพาะแมพที่อยู่ตอนนี้", function() return Config.AutoUseCurrentWorld end, function(v) Config.AutoUseCurrentWorld = v end)
+createToggle(WorldFarmSec, "Auto Teleport to Selected World", "วาปไปยัง World ที่เลือกให้อัตโนมัติเมื่ออยู่นอกโหมด", function() return Config.AutoWorldTeleport end, function(v) Config.AutoWorldTeleport = v end)
+createToggle(WorldFarmSec, "Auto Buy/Unlock Selected World", "ซื้อปลดล็อก World อัตโนมัติถ้าเงินพอ", function() return Config.AutoBuyNextWorld end, function(v) Config.AutoBuyNextWorld = v end)
+createToggle(WorldFarmSec, "Farm All Mobs in World (ตีมอนทุกตัวในแมพ)", "หากปิด สามารถติ๊กเลือกมอนสเตอร์เฉพาะตัวด้านล่างได้", function() return Config.FarmAllMobsInWorld end, function(v) Config.FarmAllMobsInWorld = v end)
+
+local MobChecklistSec = createSection(TabWorlds, "World & Monster Selector (เลือก World และมอนสเตอร์)", "เลือก World แล้วติ๊กเปิด-ปิดมอนสเตอร์ที่ต้องการฟาร์มได้เลย")
+local MobChecklistContainer = Instance.new("Frame")
+MobChecklistContainer.Size = UDim2.new(1, 0, 0, 0)
+MobChecklistContainer.AutomaticSize = Enum.AutomaticSize.Y
+MobChecklistContainer.BackgroundTransparency = 1
+MobChecklistContainer.LayoutOrder = 5
+MobChecklistContainer.Parent = MobChecklistSec
+local MobChecklistLayout = Instance.new("UIListLayout")
+MobChecklistLayout.Padding = UDim.new(0, 6)
+MobChecklistLayout.Parent = MobChecklistContainer
+
+local function rebuildMobChecklist(worldName)
+    for _, ch in ipairs(MobChecklistContainer:GetChildren()) do
+        if not ch:IsA("UIListLayout") then ch:Destroy() end
+    end
+    local wd = WorldData[worldName]
+    if not wd then return end
+    if not Config.SelectedMobs[worldName] then Config.SelectedMobs[worldName] = {} end
+
+    for _, mob in ipairs(wd.Enemies) do
+        createToggle(MobChecklistContainer, mob.Name, "Internal ID: " .. mob.Id, function()
+            return Config.SelectedMobs[worldName][mob.Id] == true
+        end, function(v)
+            Config.SelectedMobs[worldName][mob.Id] = v
+        end)
+    end
+end
+
+createDropdown(MobChecklistSec, "Select Target World", WorldOrder, function() return Config.SelectedWorld end, function(v)
+    Config.SelectedWorld = v
+end, function(newWorld)
+    rebuildMobChecklist(newWorld)
+end)
+rebuildMobChecklist(Config.SelectedWorld)
+
+local WorldQuestSec = createSection(TabWorlds, "Auto Quest System (รับ-ส่งเควสอัตโนมัติทุก World)", "รับเควสเนื้อเรื่องหลัก เควสลับ Secret Boss และเควสพิเศษ")
+createToggle(WorldQuestSec, "Auto Storyline Quests (เควสหลักทุก World)", "รับและส่งเควสประจำ World อัตโนมัติ", function() return Config.AutoQuestWorld end, function(v) Config.AutoQuestWorld = v end)
+createToggle(WorldQuestSec, "Prioritize Active Quest Target", "ตีมอนตามเควสที่กำลังทำอยู่เป็นอันดับแรก", function() return Config.PrioritizeQuestMob end, function(v) Config.PrioritizeQuestMob = v end)
+createToggle(WorldQuestSec, "Auto Secret Boss Missions", "รับและส่งเควส Secret Boss ประจำทุก World", function() return Config.AutoQuestSecret end, function(v) Config.AutoQuestSecret = v end)
+createToggle(WorldQuestSec, "Auto Special Quests (Kenjaku / Rayleigh Haki)", "รับและส่งเควส Eternal Prison และ Haki Quest อัตโนมัติ", function() return Config.AutoQuestSpecial end, function(v) Config.AutoQuestSpecial = v end)
+
+--// TAB 4: PRIORITIES
+local PrioGeneralSec = createSection(TabPriorities, "Priority Scheduler Control (ระบบจัดลำดับความสำคัญ)", "ตัวควบคุมว่าจะให้บอททำอะไรก่อน-หลัง เมื่อมีหลายกิจกรรมเปิดพร้อมกัน")
+createToggle(PrioGeneralSec, "Enable Priority Scheduler", "เปิดใช้ระบบจัดคิวงานตามลำดับ Priority 1 -> 9", function() return Config.ActivityPriorityEnabled end, function(v) Config.ActivityPriorityEnabled = v end)
+
+local ActivityPrioSec = createSection(TabPriorities, "1. Activity Priority Order (ลำดับความสำคัญกิจกรรม)", "กด ▲ / ▼ เพื่อเรียงลำดับความสำคัญ และเปิด/ปิดทีละรายการ")
+local ActivityPrioList = Instance.new("Frame")
+ActivityPrioList.Size = UDim2.new(1, 0, 0, 0)
+ActivityPrioList.AutomaticSize = Enum.AutomaticSize.Y
+ActivityPrioList.BackgroundTransparency = 1
+ActivityPrioList.Parent = ActivityPrioSec
+local actLay = Instance.new("UIListLayout")
+actLay.Padding = UDim.new(0, 6)
+actLay.Parent = ActivityPrioList
+
+local RaidPrioSec = createSection(TabPriorities, "2. Raid Priority Order (ลำดับความสำคัญของ Raid)", "เรียงลำดับ Raid ที่จะเลือกเข้าก่อนเมื่อเปิดพร้อมกัน")
+local RaidPrioList = Instance.new("Frame")
+RaidPrioList.Size = UDim2.new(1, 0, 0, 0)
+RaidPrioList.AutomaticSize = Enum.AutomaticSize.Y
+RaidPrioList.BackgroundTransparency = 1
+RaidPrioList.Parent = RaidPrioSec
+local rpLay = Instance.new("UIListLayout")
+rpLay.Padding = UDim.new(0, 6)
+rpLay.Parent = RaidPrioList
+
+local TargetPrioSec = createSection(TabPriorities, "3. Target Priority Order (ลำดับความสำคัญมอนสเตอร์)", "เรียงลำดับเป้าหมายที่จะตีใน World")
+local TargetPrioList = Instance.new("Frame")
+TargetPrioList.Size = UDim2.new(1, 0, 0, 0)
+TargetPrioList.AutomaticSize = Enum.AutomaticSize.Y
+TargetPrioList.BackgroundTransparency = 1
+TargetPrioList.Parent = TargetPrioSec
+local tpLay = Instance.new("UIListLayout")
+tpLay.Padding = UDim.new(0, 6)
+tpLay.Parent = TargetPrioList
+
+local function renderPriorityList(container, listTable)
+    for _, ch in ipairs(container:GetChildren()) do
+        if not ch:IsA("UIListLayout") then ch:Destroy() end
+    end
+
+    for idx, item in ipairs(listTable) do
+        local row = Instance.new("Frame")
+        row.Size = UDim2.new(1, 0, 0, 36)
+        row.BackgroundColor3 = Theme.Elevated
+        row.BackgroundTransparency = 0.3
+        row.Parent = container
+        makeCorner(row, 8)
+
+        local rankBadge = Instance.new("TextLabel")
+        rankBadge.Size = UDim2.new(0, 26, 0, 22)
+        rankBadge.Position = UDim2.new(0, 8, 0.5, -11)
+        rankBadge.BackgroundColor3 = idx == 1 and Theme.Accent or Theme.Card
+        rankBadge.Font = Enum.Font.GothamBold
+        rankBadge.TextSize = 11
+        rankBadge.TextColor3 = Color3.new(1, 1, 1)
+        rankBadge.Text = "#" .. idx
+        rankBadge.Parent = row
+        makeCorner(rankBadge, 6)
+
+        local nameLbl = Instance.new("TextLabel")
+        nameLbl.Size = UDim2.new(1, -165, 1, 0)
+        nameLbl.Position = UDim2.new(0, 42, 0, 0)
+        nameLbl.BackgroundTransparency = 1
+        nameLbl.Font = Enum.Font.GothamSemibold
+        nameLbl.TextSize = 12
+        nameLbl.TextColor3 = item.Enabled and Theme.Text or Theme.Muted
+        nameLbl.TextXAlignment = Enum.TextXAlignment.Left
+        nameLbl.Text = item.Name
+        nameLbl.Parent = row
+
+        local upBtn = Instance.new("TextButton")
+        upBtn.Size = UDim2.new(0, 26, 0, 24)
+        upBtn.Position = UDim2.new(1, -118, 0.5, -12)
+        upBtn.BackgroundColor3 = Theme.Card
+        upBtn.Font = Enum.Font.GothamBold
+        upBtn.TextSize = 11
+        upBtn.TextColor3 = idx > 1 and Theme.Text or Theme.Muted
+        upBtn.Text = "▲"
+        upBtn.Parent = row
+        makeCorner(upBtn, 6)
+
+        local downBtn = Instance.new("TextButton")
+        downBtn.Size = UDim2.new(0, 26, 0, 24)
+        downBtn.Position = UDim2.new(1, -88, 0.5, -12)
+        downBtn.BackgroundColor3 = Theme.Card
+        downBtn.Font = Enum.Font.GothamBold
+        downBtn.TextSize = 11
+        downBtn.TextColor3 = idx < #listTable and Theme.Text or Theme.Muted
+        downBtn.Text = "▼"
+        downBtn.Parent = row
+        makeCorner(downBtn, 6)
+
+        local togBtn = Instance.new("TextButton")
+        togBtn.Size = UDim2.new(0, 46, 0, 22)
+        togBtn.Position = UDim2.new(1, -56, 0.5, -11)
+        togBtn.BackgroundColor3 = item.Enabled and Theme.Success or Color3.fromRGB(55, 62, 80)
+        togBtn.Font = Enum.Font.GothamBold
+        togBtn.TextSize = 10
+        togBtn.TextColor3 = item.Enabled and Color3.new(0, 0, 0) or Theme.SubText
+        togBtn.Text = item.Enabled and "ON" or "OFF"
+        togBtn.Parent = row
+        makeCorner(togBtn, 11)
+
+        upBtn.MouseButton1Click:Connect(function()
+            if idx > 1 then
+                listTable[idx], listTable[idx - 1] = listTable[idx - 1], listTable[idx]
+                renderPriorityList(container, listTable)
+            end
+        end)
+        downBtn.MouseButton1Click:Connect(function()
+            if idx < #listTable then
+                listTable[idx], listTable[idx + 1] = listTable[idx + 1], listTable[idx]
+                renderPriorityList(container, listTable)
+            end
+        end)
+        togBtn.MouseButton1Click:Connect(function()
+            item.Enabled = not item.Enabled
+            renderPriorityList(container, listTable)
+        end)
+    end
+end
+
+renderPriorityList(ActivityPrioList, Config.ActivityPriorities)
+renderPriorityList(RaidPrioList, Config.RaidPriorities)
+renderPriorityList(TargetPrioList, Config.TargetPriorities)
+
+--// TAB 5: GAMEMODES
+local BossSec = createSection(TabGamemodes, "Global Boss / Heian Boss / Demon King", "ล่าบอสโลกทุก World, บอส SokonaHeian และ Infinite Castle")
+createToggle(BossSec, "Auto Farm Global Boss (ทุก World ที่ปลดล็อก)", "เมื่อ Global Boss เกิดจะวาปไปตีให้อัตโนมัติ", function() return Config.AutoFarmGlobalBoss end, function(v) Config.AutoFarmGlobalBoss = v end)
+createToggle(BossSec, "Auto Summon Heian Boss (ใช้ HeianKey)", "ซัมมอนบอส Heian Sokona ที่ Jujutsu High อัตโนมัติ", function() return Config.AutoSummonHeianBoss end, function(v) Config.AutoSummonHeianBoss = v end)
+createToggle(BossSec, "Auto Farm Heian Boss (SokonaHeian)", "วาปไปตี Heian Sokona ทันทีที่เปิดอยู่", function() return Config.AutoFarmHeianBoss end, function(v) Config.AutoFarmHeianBoss = v end)
+createToggle(BossSec, "Auto Farm Infinite Castle (Demon King)", "เข้า Infinite Castle อัตโนมัติเมื่ออีเวนต์เปิด", function() return Config.AutoFarmDemonKing end, function(v) Config.AutoFarmDemonKing = v end)
+
+local TrialSec = createSection(TabGamemodes, "Time Trial (Easy & Medium)", "ออโต้จอย ฟาร์ม และออกตาม Wave ที่กำหนด")
+createToggle(TrialSec, "Auto Join Trial Easy", "เข้าร่วม Time Trial (Easy) เมื่อเปิด", function() return Config.AutoJoinTrialEasy end, function(v) Config.AutoJoinTrialEasy = v end)
+createToggle(TrialSec, "Auto Join Trial Medium", "เข้าร่วม Time Trial (Medium) เมื่อเปิด", function() return Config.AutoJoinTrialMedium end, function(v) Config.AutoJoinTrialMedium = v end)
+createToggle(TrialSec, "Auto Farm Inside Trial", "วาปตีมอนใน Time Trial อัตโนมัติ", function() return Config.AutoFarmTrial end, function(v) Config.AutoFarmTrial = v end)
+createStepper(TrialSec, "Auto Leave Trial at Wave (0 = Disabled)", 0, 100, 5, function() return Config.TrialAutoLeaveWave end, function(v) Config.TrialAutoLeaveWave = v end)
+
+local TowerSec = createSection(TabGamemodes, "Tower Climb (หอคอย)", "ออโต้สร้าง/จอย และฟาร์มหอคอย")
+createToggle(TowerSec, "Auto Create Tower (ใช้ TowerKey)", "สร้างห้อง Tower อัตโนมัติเมื่อมีกุญแจ", function() return Config.AutoCreateTower end, function(v) Config.AutoCreateTower = v end)
+createToggle(TowerSec, "Auto Join Open Tower", "เข้าร่วมห้อง Tower ที่คนอื่นเปิดไว้", function() return Config.AutoJoinTower end, function(v) Config.AutoJoinTower = v end)
+createToggle(TowerSec, "Auto Farm Inside Tower", "วาปตีมอนใน Tower อัตโนมัติ", function() return Config.AutoFarmTower end, function(v) Config.AutoFarmTower = v end)
+createStepper(TowerSec, "Auto Leave Tower at Wave (0 = Disabled)", 0, 100, 5, function() return Config.TowerAutoLeaveWave end, function(v) Config.TowerAutoLeaveWave = v end)
+
+local DefSec = createSection(TabGamemodes, "Invasion / Aizen Defense", "ออโต้เปิด/เข้าร่วม และป้องกันฐาน")
+createToggle(DefSec, "Auto Open Invasion (ใช้ HollowKey)", "เปิดโหมด Aizen Defense อัตโนมัติ", function() return Config.AutoOpenDefense end, function(v) Config.AutoOpenDefense = v end)
+createToggle(DefSec, "Auto Join Invasion", "เข้าร่วม Invasion เมื่อเปิดให้เข้า", function() return Config.AutoJoinDefense end, function(v) Config.AutoJoinDefense = v end)
+createToggle(DefSec, "Auto Farm Inside Invasion", "วาปตีมอนบุกฐานอัตโนมัติ", function() return Config.AutoFarmDefense end, function(v) Config.AutoFarmDefense = v end)
+createToggle(DefSec, "Auto Skip Wave (ทุกโหมด)", "กดข้ามช่วงรอ Wave ใน Raid / Trial / Tower / Invasion", function() return Config.AutoSkipDefenseWave end, function(v) Config.AutoSkipDefenseWave = v end)
+
+--// TAB 6: AUTO & QOL
+local CombatSec = createSection(TabQoL, "Combat & Drops Automation", "ระบบช่วยสู้และเก็บไอเทมทั้งหมด")
+createToggle(CombatSec, "Auto Attack Shadows (สั่ง Shadow ตีอัตโนมัติ)", "ส่งคำสั่ง Attack_All + Attack อัตโนมัติ", function() return Config.AutoAttackShadows end, function(v) Config.AutoAttackShadows = v end)
+createToggle(CombatSec, "Auto Click (คลิกโจมตีความเร็วสูง)", "ยิง Remote Click ช่วยเพิ่ม DPS ตลอดเวลา", function() return Config.AutoClick end, function(v) Config.AutoClick = v end)
+createToggle(CombatSec, "Do_Damage Boost (เร่งดาเมจ Shadow)", "ยิง Shadow Do_Damage ต่อเนื่อง", function() return Config.UseDoDamageBoost end, function(v) Config.UseDoDamageBoost = v end)
+createToggle(CombatSec, "Auto Retreat Stuck Shadows", "ดึง Shadow กลับอัตโนมัติเมื่อมอนตายหรือหลุดระยะ", function() return Config.AutoRetreatStuck end, function(v) Config.AutoRetreatStuck = v end)
+createToggle(CombatSec, "Auto Collect All Drops (เก็บของอัตโนมัติ)", "เก็บ Coins, Shards, Keys, Relics ทันทีที่เกิด", function() return Config.AutoCollectDrops end, function(v) Config.AutoCollectDrops = v end)
+
+local ClaimSec = createSection(TabQoL, "Auto Claim Rewards (รับของรางวัลอัตโนมัติ)", "รับรางวัลรายวัน เลเวล จดหมาย กล่อง และ Achievement")
+createToggle(ClaimSec, "Auto Claim Daily Rewards", "รับของรางวัลล็อกอินรายวันอัตโนมัติ", function() return Config.AutoClaimDaily end, function(v) Config.AutoClaimDaily = v end)
+createToggle(ClaimSec, "Auto Claim Level Rewards", "รับของรางวัลเลเวลอัพอัตโนมัติ", function() return Config.AutoClaimLevel end, function(v) Config.AutoClaimLevel = v end)
+createToggle(ClaimSec, "Auto Claim Tower Pass", "รับรางวัล Tower Pass ตาม Wave สูงสุด", function() return Config.AutoClaimTowerPass end, function(v) Config.AutoClaimTowerPass = v end)
+createToggle(ClaimSec, "Auto Claim Achievements", "เปิด Auto Claim Achievements อัตโนมัติ", function() return Config.AutoClaimAchievements end, function(v) Config.AutoClaimAchievements = v end)
+createToggle(ClaimSec, "Auto Claim All Mail", "กดรับของใน Mailbox ทั้งหมดอัตโนมัติ", function() return Config.AutoClaimMail end, function(v) Config.AutoClaimMail = v end)
+createToggle(ClaimSec, "Auto Delete Claimed Mail", "ลบจดหมายที่รับของแล้วอัตโนมัติ", function() return Config.AutoDeleteMail end, function(v) Config.AutoDeleteMail = v end)
+createToggle(ClaimSec, "Auto Collect Crates (Daily & Group)", "เก็บกล่องสุ่มฟรี Daily และ Group Crate", function() return Config.AutoCollectCrates end, function(v) Config.AutoCollectCrates = v end)
+createToggle(ClaimSec, "Auto Verify Bonuses", "กด Verify All เพื่อรับบัฟ Verify อัตโนมัติ", function() return Config.AutoVerify end, function(v) Config.AutoVerify = v end)
+createButton(ClaimSec, "🎁 Redeem All Known Promo Codes", Theme.Accent, function()
+    for _, code in ipairs(KnownCodes) do
+        fireBridge("General", "Codes", "Redeem", code)
+        task.wait(0.08)
+    end
+    notify("Codes", "Attempted to redeem " .. #KnownCodes .. " codes!", Theme.Success)
+end)
+
+local PotionSec = createSection(TabQoL, "Auto Use Potions (กดน้ำยาบัฟอัตโนมัติ)", "กดใช้น้ำยาอัตโนมัติเมื่อหมดเวลา")
+createToggle(PotionSec, "Enable Auto Potions", "เปิดระบบกดใช้น้ำยาอัตโนมัติ", function() return Config.AutoUsePotions end, function(v) Config.AutoUsePotions = v end)
+createToggle(PotionSec, "Use Coins Potion", "ใช้ Coins Potion (1.5x Coins)", function() return Config.PotionList.CoinsPotion end, function(v) Config.PotionList.CoinsPotion = v end)
+createToggle(PotionSec, "Use Damage Potion", "ใช้ Damage Potion (1.5x Damage)", function() return Config.PotionList.DamagePotion end, function(v) Config.PotionList.DamagePotion = v end)
+createToggle(PotionSec, "Use Luck Potion", "ใช้ Luck Potion (+1 Luck)", function() return Config.PotionList.LuckPotion end, function(v) Config.PotionList.LuckPotion = v end)
+createToggle(PotionSec, "Use Exp Potion", "ใช้ Exp Potion (1.5x Exp)", function() return Config.PotionList.ExpPotion end, function(v) Config.PotionList.ExpPotion = v end)
+
+local RankSec = createSection(TabQoL, "Auto Rank Up & Upgrades (อัปเกรดแรงค์และระยะโจมตี)", "อัปแรงค์อัตโนมัติเมื่อทรัพยากรเพียงพอ")
+createToggle(RankSec, "Auto Ninja Ranks (Ninja Village)", "อัปเกรด Ninja Rank อัตโนมัติ", function() return Config.AutoRankUpNinja end, function(v) Config.AutoRankUpNinja = v end)
+createToggle(RankSec, "Auto Ghoul Ranks (Tokyo City)", "อัปเกรด Ghoul Rank ด้วย RC Cells อัตโนมัติ", function() return Config.AutoRankUpGhoul end, function(v) Config.AutoRankUpGhoul = v end)
+createToggle(RankSec, "Auto Exorcism Grade (Jujutsu High)", "เลื่อนขั้น Exorcism Grade อัตโนมัติ", function() return Config.AutoRankUpExorcism end, function(v) Config.AutoRankUpExorcism = v end)
+createToggle(RankSec, "Auto Hunter License (Hunter Island)", "เลื่อนขั้น Hunter License อัตโนมัติ", function() return Config.AutoRankUpHunter end, function(v) Config.AutoRankUpHunter = v end)
+createToggle(RankSec, "Auto Upgrade Attack Range", "อัปเกรดระยะ Auto Attack ด้วย Red Shard", function() return Config.AutoUpgradeRange end, function(v) Config.AutoUpgradeRange = v end)
+createToggle(RankSec, "Auto Toggle Haki", "เปิดใช้ Haki อัตโนมัติเมื่อปลดล็อกแล้ว", function() return Config.AutoToggleHaki end, function(v) Config.AutoToggleHaki = v end)
+createToggle(RankSec, "Auto Use Mount", "ขี่พาหนะอัตโนมัติขณะเดินใน World", function() return Config.AutoUseMount end, function(v) Config.AutoUseMount = v end)
+
+local TeamStarSec = createSection(TabQoL, "Auto Summon & Auto Best Team", "สุ่มกาชา Star และจัดทีม Shadow ที่ดีที่สุดอัตโนมัติ")
+createToggle(TeamStarSec, "Auto Summon Star (Multi)", "สุ่ม Star Multi อัตโนมัติ", function() return Config.AutoSummonStar end, function(v) Config.AutoSummonStar = v end)
+createToggle(TeamStarSec, "Summon Current World Star", "สุ่ม Star ของแมพที่ยืนอยู่ปัจจุบัน", function() return Config.StarUseCurrentWorld end, function(v) Config.StarUseCurrentWorld = v end)
+createDropdown(TeamStarSec, "Or Select Star World", {"Solo City", "Ninja Village", "Dragon World", "Marine Island", "Shinigami World", "Slayer Island", "Tokyo City", "Jujutsu High", "Hunter Island"}, function() return Config.StarWorld end, function(v) Config.StarWorld = v end)
+createToggle(TeamStarSec, "Auto Equip Best Team", "จัดทีม Shadow ที่ดีที่สุดตามค่าที่เลือกทุกๆ ช่วงเวลา", function() return Config.AutoEquipBest end, function(v) Config.AutoEquipBest = v end)
+createDropdown(TeamStarSec, "Best Team Stat Priority", {"Damage", "Coins", "Exp", "Luck", "Drop"}, function() return Config.AutoBestStat end, function(v) Config.AutoBestStat = v end)
+createButton(TeamStarSec, "⚔️ Equip Best Team Now", Theme.AccentCyan, function()
+    fireBridge("General", "AutoBest", "Equip", Config.AutoBestStat or "Damage")
+    notify("Auto Best", "Equipped best team for " .. (Config.AutoBestStat or "Damage"), Theme.Success)
+end)
+
+local MerchSec = createSection(TabQoL, "Auto Merchant & Slayer Merchant", "ซื้อไอเทมจากร้านค้าอัตโนมัติ")
+createToggle(MerchSec, "Auto Buy Lobby Merchant", "ซื้อของจาก Merchant (Slot ที่เปิดไว้ด้านล่าง)", function() return Config.AutoBuyMerchant end, function(v) Config.AutoBuyMerchant = v end)
+local MerchantNames = {
+    Slot1 = "Coins Potion (500)", Slot2 = "Damage Potion (500)", Slot3 = "Exp Potion (500)",
+    Slot4 = "Luck Potion (800)", Slot5 = "Trait Reroll (100)", Slot6 = "Talent Reroll (75)",
+    Slot7 = "Tower Key (1000)", Slot8 = "Ninja Key (1000)", Slot9 = "Solo Key (1000)",
+}
+for i = 1, 9 do
+    local sKey = "Slot" .. i
+    createToggle(MerchSec, MerchantNames[sKey], "Auto buy " .. sKey, function() return Config.MerchantSlots[sKey] end, function(v) Config.MerchantSlots[sKey] = v end)
+end
+createToggle(MerchSec, "Auto Buy Slayer Merchant", "ซื้อไอเทมจาก Slayer Merchant (InfiniteShard)", function() return Config.AutoBuySlayerMerchant end, function(v) Config.AutoBuySlayerMerchant = v end)
+
+--// TAB 7: TELEPORT
+local TPWorldSec = createSection(TabTeleport, "Instant World Teleport (วาปไปทุก World)", "กดปุ่มเพื่อวาปไปยัง World ต่างๆ ทันที")
+for _, wName in ipairs(WorldOrder) do
+    local wd = WorldData[wName]
+    if wName ~= "Infinite Castle" then
+        createButton(TPWorldSec, "🌀 Teleport -> " .. wName .. "  (Price: " .. (wd.Price or "0") .. ")", Theme.Elevated, function()
+            fireBridge("General", "Portal", "Teleport", wName)
+            notify("Teleport", "Warping to " .. wName, Theme.AccentCyan)
+        end)
+    else
+        createButton(TPWorldSec, "🏯 Enter Infinite Castle", Theme.Elevated, function()
+            fireBridge("General", "InfiniteCastle", "Enter")
+        end)
+    end
+end
+
+local TPRemoteSec = createSection(TabTeleport, "Quick UI & Mode Shortcuts", "เปิดหน้าต่าง UI หรือเข้าโหมดต่างๆ แบบรวดเร็ว")
+createButton(TPRemoteSec, "⚔️ Open Jujutsu Raid Panel", Theme.Accent, function()
+    fireSelf("UserInterface", "Raid_Info", "Open", "Jujutsu High")
+end)
+createButton(TPRemoteSec, "🏯 Teleport to Time Trial Lobby", Theme.Elevated, function()
+    fireBridge("Gamemodes", "Trial", "Enter")
+end)
+createButton(TPRemoteSec, "🛡️ Teleport to Invasion (Aizen)", Theme.Elevated, function()
+    fireBridge("Gamemodes", "Defense", "Teleport")
+end)
+createButton(TPRemoteSec, "👹 Talk to Heian Boss (Kenjaku)", Theme.Elevated, function()
+    fireSelf("UserInterface", "Heian_Boss", "Talk")
+end)
+
+--// TAB 8: SETTINGS
+local MoveSec = createSection(TabSettings, "Movement & Warp Settings (ตั้งค่าการวาปตีมอน)", "ปรับรูปแบบการวาปและระยะห่างจากมอนสเตอร์")
+createDropdown(MoveSec, "Warp Mode", {"Instant", "Tween"}, function() return Config.MoveMode end, function(v) Config.MoveMode = v end)
+createStepper(MoveSec, "Tween Speed", 60, 600, 20, function() return Config.TweenSpeed end, function(v) Config.TweenSpeed = v end)
+createStepper(MoveSec, "Attack Offset Z (Distance Behind)", -15, 25, 1, function() return Config.AttackOffsetZ end, function(v) Config.AttackOffsetZ = v end)
+createStepper(MoveSec, "Attack Offset Y (Height)", -10, 25, 1, function() return Config.AttackOffsetY end, function(v) Config.AttackOffsetY = v end)
+createStepper(MoveSec, "Loop Delay (Seconds)", 0.05, 1.0, 0.05, function() return Config.AttackDelay end, function(v) Config.AttackDelay = v end, "s")
+createToggle(MoveSec, "NoClip While Farming", "เดินทะลุสิ่งกีดขวางขณะฟาร์ม", function() return Config.NoClip end, function(v) Config.NoClip = v end)
+createToggle(MoveSec, "Anti-Void Protection", "ดึงตัวกลับ Spawn หากตกแมพ", function() return Config.AntiVoid end, function(v) Config.AntiVoid = v end)
+
+local PerfSec = createSection(TabSettings, "Anti-AFK & Performance (กันหลุด & เพิ่ม FPS)", "ช่วยให้เปิดบอทยาวๆ ได้ลื่นไหล")
+createToggle(PerfSec, "Anti-AFK (ป้องกันการเตะ AFK)", "จำลองการคลิกเมื่อระบบตรวจพบ Idle", function() return Config.AntiAFK end, function(v) Config.AntiAFK = v end)
+createToggle(PerfSec, "FPS Booster (ลดเอฟเฟกต์/เงา)", "ปิด GlobalShadows และ Particle เพื่อลดอาการแลค", function() return Config.FPSBoost end, function(v) Config.FPSBoost = v applyFPSBoost(v) end)
+createToggle(PerfSec, "Hide Ultimates (ซ่อนสกิลอัลติ)", "ซ่อนเอฟเฟกต์อัลติของตัวเองและผู้เล่นอื่นเพื่อลดแลค", function() return Config.HideUltimates end, function(v)
+    Config.HideUltimates = v
+    local data = getData()
+    if data and data.Settings then
+        if data.Settings["Hide My Ultimates"] ~= v then
+            fireBridge("General", "Settings", "Change", "Hide My Ultimates")
+        end
+        if data.Settings["Hide Other Ultimates"] ~= v then
+            fireBridge("General", "Settings", "Change", "Hide Other Ultimates")
+        end
+    end
+end)
+createToggle(PerfSec, "Disable 3D Rendering (ประหยัด CPU/GPU สุดๆ)", "ปิดการเรนเดอร์ภาพ 3D สำหรับปล่อย AFK ยาว", function() return Config.Disable3DRendering end, function(v)
+    Config.Disable3DRendering = v
+    pcall(function() RunService:Set3dRenderingEnabled(not v) end)
+end)
+
+local ConfigSec = createSection(TabSettings, "Configuration & Keybinds (บันทึกการตั้งค่า)", "บันทึกการตั้งค่าทั้งหมดไว้ใช้ครั้งถัดไป")
+createDropdown(ConfigSec, "Toggle UI Keybind", {"RightShift", "LeftControl", "Insert", "F1", "F4", "RightControl"}, function() return Config.UIKeybind end, function(v)
+    Config.UIKeybind = v
+    SideFooter.Text = "Toggle UI: " .. v
+end)
+createButton(ConfigSec, "💾 Save Configuration", Theme.Success, function()
+    local ok, err = saveConfig()
+    notify("Config", ok and "Saved settings successfully!" or ("Save failed: " .. tostring(err)), ok and Theme.Success or Theme.Danger)
+end)
+createButton(ConfigSec, "📂 Load Configuration", Theme.Accent, function()
+    local ok, err = loadConfig()
+    refreshAllUI()
+    renderPriorityList(ActivityPrioList, Config.ActivityPriorities)
+    renderPriorityList(RaidPrioList, Config.RaidPriorities)
+    renderPriorityList(TargetPrioList, Config.TargetPriorities)
+    rebuildMobChecklist(Config.SelectedWorld)
+    notify("Config", ok and "Loaded settings!" or ("Load failed: " .. tostring(err)), ok and Theme.Success or Theme.Danger)
+end)
+createButton(ConfigSec, "🔄 Reset to Default Settings", Theme.Warning, function()
+    Config = deepCopy(DefaultConfig)
+    for _, wName in ipairs(WorldOrder) do
+        Config.SelectedMobs[wName] = {}
+        for _, mob in ipairs(WorldData[wName].Enemies) do
+            Config.SelectedMobs[wName][mob.Id] = true
+        end
+    end
+    refreshAllUI()
+    renderPriorityList(ActivityPrioList, Config.ActivityPriorities)
+    renderPriorityList(RaidPrioList, Config.RaidPriorities)
+    renderPriorityList(TargetPrioList, Config.TargetPriorities)
+    rebuildMobChecklist(Config.SelectedWorld)
+    notify("Config", "Reset all settings to defaults", Theme.Warning)
+end)
+
+--// Live UI Telemetry Updater
+task.spawn(function()
+    while Running do
+        StatusPillText.Text = string.format("%s  •  %s", StatusState.ActiveActivity, StatusState.TargetName)
+        StatusDot.BackgroundColor3 = Config.MasterPaused and Theme.Warning or Theme.Success
+        MiniDot.BackgroundColor3 = Config.MasterPaused and Theme.Warning or Theme.Success
+
+        local hbText = isHeianBossActive() and "ALIVE" or "Inactive"
+        local dkText = isDemonKingActive() and "OPEN" or "Closed"
+        DashInfoLbl.Text = string.format(
+            "World: %s   |   Mode: %s   |   Drops Collected: %d\nActivity: %s   |   Target: %s\nHeian Boss: %s   |   Demon King: %s   |   StationKeys: %d",
+            tostring(StatusState.CurrentWorld),
+            tostring(StatusState.CurrentMode),
+            StatusState.DropsCollected,
+            tostring(StatusState.ActiveActivity),
+            tostring(StatusState.TargetName),
+            hbText,
+            dkText,
+            getInventoryCount("StationKey")
+        )
+
+        -- Update Live Raid Rooms text
+        local roomsFolder = getRaidRoomsFolder()
+        if roomsFolder then
+            local lines = {}
+            for _, rm in ipairs(roomsFolder:GetChildren()) do
+                local st = rm:GetAttribute("Status")
+                if st == "Queue" then
+                    table.insert(lines, string.format("• %s | @%s | %ds | %s players",
+                        tostring(rm:GetAttribute("Raid")),
+                        tostring(rm:GetAttribute("OwnerName") or "?"),
+                        tonumber(rm:GetAttribute("Timer")) or 0,
+                        tostring(rm:GetAttribute("Players") or 1)
+                    ))
+                end
+            end
+            LiveRoomsLbl.Text = #lines > 0 and table.concat(lines, "\n") or "No open Raid queue rooms right now."
+        end
+
+        task.wait(0.5)
+    end
+end)
+
+if Config.FPSBoost then applyFPSBoost(true) end
+notify("Absolute Hub v2.0", "Loaded! Press " .. (Config.UIKeybind or "RightShift") .. " to toggle UI.", Theme.AccentCyan)
