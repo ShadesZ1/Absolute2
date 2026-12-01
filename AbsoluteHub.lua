@@ -343,45 +343,45 @@ local DefaultConfig = {
     UIKeybind = "RightShift",
 
     -- Priority System (Activity Queue)
-    ActivityPriorityEnabled = true,
-    LeaveLowerModeForPriority = true,
+    ActivityPriorityEnabled = false,
+    LeaveLowerModeForPriority = false,
     ActivityPriorities = {
-        {Id = "JujutsuRaid", Name = "Jujutsu Raid (Station)", Enabled = true},
-        {Id = "AllRaids", Name = "Other Raids (Ninja / Solo)", Enabled = true},
-        {Id = "GlobalBoss", Name = "Global Boss (All Unlocked Worlds)", Enabled = true},
+        {Id = "JujutsuRaid", Name = "Jujutsu Raid (Station)", Enabled = false},
+        {Id = "AllRaids", Name = "Other Raids (Ninja / Solo)", Enabled = false},
+        {Id = "GlobalBoss", Name = "Global Boss (All Unlocked Worlds)", Enabled = false},
         {Id = "HeianBoss", Name = "Heian Boss (SokonaHeian)", Enabled = false},
         {Id = "DemonKing", Name = "Demon King / Infinite Castle", Enabled = false},
         {Id = "Invasion", Name = "Invasion (Aizen Defense)", Enabled = false},
         {Id = "TimeTrial", Name = "Time Trial (Easy / Medium)", Enabled = false},
         {Id = "Tower", Name = "Tower Climb", Enabled = false},
-        {Id = "WorldFarm", Name = "World Auto Farm & Quests", Enabled = true},
+        {Id = "WorldFarm", Name = "World Auto Farm & Quests", Enabled = false},
     },
     TargetPriorities = {
-        {Id = "GlobalBoss", Name = "Global / Paradise Boss", Enabled = true},
-        {Id = "SecretBoss", Name = "Secret Boss", Enabled = true},
-        {Id = "RaidBoss", Name = "Raid Boss / World Boss", Enabled = true},
-        {Id = "QuestTarget", Name = "Active Quest Target", Enabled = true},
-        {Id = "Nearest", Name = "Nearest Enemy", Enabled = true},
+        {Id = "GlobalBoss", Name = "Global / Paradise Boss", Enabled = false},
+        {Id = "SecretBoss", Name = "Secret Boss", Enabled = false},
+        {Id = "RaidBoss", Name = "Raid Boss / World Boss", Enabled = false},
+        {Id = "QuestTarget", Name = "Active Quest Target", Enabled = false},
+        {Id = "Nearest", Name = "Nearest Enemy", Enabled = false},
         {Id = "LowestHP", Name = "Lowest HP Enemy", Enabled = false},
     },
     RaidPriorities = {
-        {Id = "Jujutsu High", Name = "Jujutsu Raid (Jujutsu High)", Enabled = true},
-        {Id = "Ninja Village", Name = "Ninja Village Raid", Enabled = true},
-        {Id = "Solo City", Name = "Solo City Raid", Enabled = true},
+        {Id = "Jujutsu High", Name = "Jujutsu Raid (Jujutsu High)", Enabled = false},
+        {Id = "Ninja Village", Name = "Ninja Village Raid", Enabled = false},
+        {Id = "Solo City", Name = "Solo City Raid", Enabled = false},
     },
 
     -- Raid Automation
-    AutoJoinJujutsuRaid = true,
-    AutoJoinAllRaids = true,
-    AutoJoinOpenRooms = true,
+    AutoJoinJujutsuRaid = false,
+    AutoJoinAllRaids = false,
+    AutoJoinOpenRooms = false,
     AutoCreateRaid = false,
     RaidEnabled = {
-        ["Jujutsu High"] = true,
-        ["Ninja Village"] = true,
-        ["Solo City"] = true,
+        ["Jujutsu High"] = false,
+        ["Ninja Village"] = false,
+        ["Solo City"] = false,
     },
-    AutoFarmRaid = true,
-    RaidBarrierBypass = true,
+    AutoFarmRaid = false,
+    RaidBarrierBypass = false,
     RaidPrioritizeBoss = false, -- false = clear barrier mobs first, true = attack boss immediately when unbarriered
     AutoLeaveRaidOnEnd = false,
 
@@ -389,45 +389,45 @@ local DefaultConfig = {
     AutoFarmWorld = false,
     SelectedWorld = "Jujutsu High",
     AutoUseCurrentWorld = false,
-    AutoWorldTeleport = true,
+    AutoWorldTeleport = false,
     AutoBuyNextWorld = false,
-    FarmAllMobsInWorld = true,
-    SelectedMobs = {}, -- [worldName] = { [mobId] = true }
+    FarmAllMobsInWorld = false,
+    SelectedMobs = {}, -- [worldName] = { [mobId] = false }
 
     -- Quests
     AutoQuestWorld = false,
     AutoQuestSecret = false,
     AutoQuestSpecial = false, -- Kenjaku & Rayleigh
-    PrioritizeQuestMob = true,
+    PrioritizeQuestMob = false,
 
     -- Movement & Combat
     MoveMode = "Instant", -- "Instant" | "Tween"
     TweenSpeed = 280,
     AttackOffsetZ = 5,
     AttackOffsetY = 0,
-    AutoAttackShadows = true,
-    AutoClick = true,
-    UseDoDamageBoost = true,
-    AutoRetreatStuck = true,
-    NoClip = true,
-    AntiVoid = true,
+    AutoAttackShadows = false,
+    AutoClick = false,
+    UseDoDamageBoost = false,
+    AutoRetreatStuck = false,
+    NoClip = false,
+    AntiVoid = false,
     AttackDelay = 0.12,
 
     -- Other Gamemodes
     AutoJoinTrialEasy = false,
     AutoJoinTrialMedium = false,
-    AutoFarmTrial = true,
+    AutoFarmTrial = false,
     TrialAutoLeaveWave = 0,
 
     AutoCreateTower = false,
     AutoJoinTower = false,
-    AutoFarmTower = true,
+    AutoFarmTower = false,
     TowerAutoLeaveWave = 0,
 
     AutoOpenDefense = false,
     AutoJoinDefense = false,
-    AutoFarmDefense = true,
-    AutoSkipDefenseWave = true,
+    AutoFarmDefense = false,
+    AutoSkipDefenseWave = false,
 
     AutoFarmGlobalBoss = false,
     AutoSummonHeianBoss = false,
@@ -436,7 +436,7 @@ local DefaultConfig = {
     AutoFarmInfiniteCastle = false,
 
     -- QoL Automation
-    AutoCollectDrops = true,
+    AutoCollectDrops = false,
     AutoClaimDaily = false,
     AutoClaimLevel = false,
     AutoClaimTowerPass = false,
@@ -448,10 +448,10 @@ local DefaultConfig = {
 
     AutoUsePotions = false,
     PotionList = {
-        CoinsPotion = true,
-        DamagePotion = true,
-        LuckPotion = true,
-        ExpPotion = true,
+        CoinsPotion = false,
+        DamagePotion = false,
+        LuckPotion = false,
+        ExpPotion = false,
     },
 
     AutoRankUpNinja = false,
@@ -463,14 +463,14 @@ local DefaultConfig = {
     AutoBuyMerchant = false,
     MerchantSlots = {
         Slot1 = false, Slot2 = false, Slot3 = false, Slot4 = false,
-        Slot5 = true, Slot6 = true, Slot7 = true, Slot8 = false, Slot9 = false,
+        Slot5 = false, Slot6 = false, Slot7 = false, Slot8 = false, Slot9 = false,
     },
     AutoBuySlayerMerchant = false,
 
     AutoSummonStar = false,
     StarWorld = "Jujutsu High",
-    StarUseCurrentWorld = true,
-    AutoSkipStarAnim = true,
+    StarUseCurrentWorld = false,
+    AutoSkipStarAnim = false,
 
     AutoEquipBest = false,
     AutoBestStat = "Damage", -- "Damage" | "Coins" | "Exp" | "Luck" | "Drop"
@@ -480,7 +480,7 @@ local DefaultConfig = {
     AutoUseMount = false,
 
     -- Misc & Performance
-    AntiAFK = true,
+    AntiAFK = false,
     FPSBoost = false,
     HideUltimates = false,
     Disable3DRendering = false,
@@ -497,14 +497,14 @@ end
 
 local Config = deepCopy(DefaultConfig)
 
--- Pre-populate SelectedMobs for every world (default all true)
+-- Pre-populate SelectedMobs for every world (default all false)
 for _, wName in ipairs(WorldOrder) do
     if not Config.SelectedMobs[wName] then
         Config.SelectedMobs[wName] = {}
         local wd = WorldData[wName]
         if wd and wd.Enemies then
             for _, mob in ipairs(wd.Enemies) do
-                Config.SelectedMobs[wName][mob.Id] = true
+                Config.SelectedMobs[wName][mob.Id] = false
             end
         end
     end
@@ -1653,23 +1653,65 @@ task.spawn(function()
 end)
 
 -- ============================================================================
---   UX / UI ENGINE: ABSOLUTE HUB (Glassmorphic Obsidian Design)
+--   UX / UI ENGINE: ABSOLUTE HUB (Dark Purple + Black Premium)
 -- ============================================================================
-local Theme = {
-    Bg = Color3.fromRGB(13, 15, 22),
-    Sidebar = Color3.fromRGB(17, 20, 29),
-    Card = Color3.fromRGB(22, 26, 38),
-    Elevated = Color3.fromRGB(30, 35, 50),
-    Border = Color3.fromRGB(46, 54, 78),
-    Accent = Color3.fromRGB(124, 92, 255),
-    AccentCyan = Color3.fromRGB(34, 211, 238),
-    Success = Color3.fromRGB(52, 211, 153),
-    Warning = Color3.fromRGB(251, 191, 36),
-    Danger = Color3.fromRGB(248, 113, 113),
-    Text = Color3.fromRGB(241, 245, 249),
-    SubText = Color3.fromRGB(148, 163, 184),
-    Muted = Color3.fromRGB(100, 116, 139),
+local COLORS = {
+    bg = Color3.fromRGB(9, 8, 15),
+    panel = Color3.fromRGB(17, 14, 27),
+    panel2 = Color3.fromRGB(24, 19, 38),
+    panel3 = Color3.fromRGB(31, 23, 49),
+    purple = Color3.fromRGB(153, 75, 255),
+    purple2 = Color3.fromRGB(105, 45, 195),
+    purpleSoft = Color3.fromRGB(191, 145, 255),
+    white = Color3.fromRGB(245, 240, 255),
+    muted = Color3.fromRGB(159, 148, 180),
+    green = Color3.fromRGB(72, 220, 143),
+    red = Color3.fromRGB(255, 99, 120),
+    yellow = Color3.fromRGB(251, 191, 36),
+    border = Color3.fromRGB(70, 48, 102),
 }
+
+local function make(className, props, parent)
+    local obj = Instance.new(className)
+    for k, v in pairs(props or {}) do obj[k] = v end
+    obj.Parent = parent
+    return obj
+end
+
+local function corner(parent, radius)
+    return make("UICorner", {CornerRadius = UDim.new(0, radius or 10)}, parent)
+end
+
+local function stroke(parent, color, transparency, thickness)
+    return make("UIStroke", {
+        Color = color or COLORS.border,
+        Transparency = transparency or 0.35,
+        Thickness = thickness or 1,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+    }, parent)
+end
+
+local function padding(parent, t, b, l, r)
+    return make("UIPadding", {
+        PaddingTop = UDim.new(0, t or 8),
+        PaddingBottom = UDim.new(0, b or 8),
+        PaddingLeft = UDim.new(0, l or 10),
+        PaddingRight = UDim.new(0, r or 10),
+    }, parent)
+end
+
+local function label(parent, text, size, color, font)
+    return make("TextLabel", {
+        BackgroundTransparency = 1,
+        Text = text,
+        TextColor3 = color or COLORS.white,
+        TextSize = size or 14,
+        Font = font or Enum.Font.Gotham,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextYAlignment = Enum.TextYAlignment.Center,
+        TextWrapped = true,
+    }, parent)
+end
 
 local GuiParent = PlayerGui
 pcall(function()
@@ -1680,119 +1722,53 @@ pcall(function()
     end
 end)
 
-local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = CORE_UI_NAME
-ScreenGui.ResetOnSpawn = false
-ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-ScreenGui.IgnoreGuiInset = true
-ScreenGui.Parent = GuiParent
+local ScreenGui = make("ScreenGui", {
+    Name = CORE_UI_NAME,
+    ResetOnSpawn = false,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+    IgnoreGuiInset = true,
+}, GuiParent)
 
-local function makeCorner(obj, radius)
-    local c = Instance.new("UICorner")
-    c.CornerRadius = UDim.new(0, radius or 8)
-    c.Parent = obj
-    return c
-end
-
-local function makeStroke(obj, color, thickness, transparency)
-    local s = Instance.new("UIStroke")
-    s.Color = color or Theme.Border
-    s.Thickness = thickness or 1
-    s.Transparency = transparency or 0.35
-    s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-    s.Parent = obj
-    return s
-end
-
-local function makePadding(obj, t, b, l, r)
-    local p = Instance.new("UIPadding")
-    p.PaddingTop = UDim.new(0, t or 8)
-    p.PaddingBottom = UDim.new(0, b or 8)
-    p.PaddingLeft = UDim.new(0, l or 10)
-    p.PaddingRight = UDim.new(0, r or 10)
-    p.Parent = obj
-    return p
-end
-
-local function makeDraggable(dragHandle, targetFrame)
-    local dragging, dragInput, dragStart, startPos = false, nil, nil, nil
-    dragHandle.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = true
-            dragStart = input.Position
-            startPos = targetFrame.Position
-            input.Changed:Connect(function()
-                if input.UserInputState == Enum.UserInputState.End then
-                    dragging = false
-                end
-            end)
-        end
-    end)
-    dragHandle.InputChanged:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-            dragInput = input
-        end
-    end)
-    addConnection(UserInputService.InputChanged:Connect(function(input)
-        if input == dragInput and dragging then
-            local delta = input.Position - dragStart
-            targetFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-        end
-    end))
-end
-
--- Toast Container
-local ToastHolder = Instance.new("Frame")
-ToastHolder.Size = UDim2.new(0, 300, 1, -40)
-ToastHolder.Position = UDim2.new(1, -316, 0, 20)
-ToastHolder.BackgroundTransparency = 1
-ToastHolder.Parent = ScreenGui
-
-local ToastLayout = Instance.new("UIListLayout")
-ToastLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
-ToastLayout.Padding = UDim.new(0, 8)
-ToastLayout.Parent = ToastHolder
+-- Toast Notification Container
+local ToastHolder = make("Frame", {
+    Size = UDim2.new(0, 310, 1, -40),
+    Position = UDim2.new(1, -326, 0, 20),
+    BackgroundTransparency = 1,
+}, ScreenGui)
+make("UIListLayout", {
+    VerticalAlignment = Enum.VerticalAlignment.Bottom,
+    Padding = UDim.new(0, 8),
+}, ToastHolder)
 
 local function notify(title, msg, accent)
     task.spawn(function()
-        local card = Instance.new("Frame")
-        card.Size = UDim2.new(1, 0, 0, 56)
-        card.BackgroundColor3 = Theme.Card
-        card.BackgroundTransparency = 0.05
-        card.Parent = ToastHolder
-        makeCorner(card, 10)
-        makeStroke(card, accent or Theme.Accent, 1, 0.2)
+        if not ToastHolder or not ToastHolder.Parent then return end
+        local card = make("Frame", {
+            Size = UDim2.new(1, 0, 0, 58),
+            BackgroundColor3 = COLORS.panel,
+            BackgroundTransparency = 0.04,
+            BorderSizePixel = 0,
+        }, ToastHolder)
+        corner(card, 10)
+        stroke(card, accent or COLORS.purple, 0.18, 1.2)
 
-        local bar = Instance.new("Frame")
-        bar.Size = UDim2.new(0, 4, 1, -12)
-        bar.Position = UDim2.new(0, 6, 0, 6)
-        bar.BackgroundColor3 = accent or Theme.Accent
-        bar.BorderSizePixel = 0
-        bar.Parent = card
-        makeCorner(bar, 2)
+        local bar = make("Frame", {
+            Size = UDim2.new(0, 4, 1, -14),
+            Position = UDim2.fromOffset(7, 7),
+            BackgroundColor3 = accent or COLORS.purple,
+            BorderSizePixel = 0,
+        }, card)
+        corner(bar, 2)
 
-        local tLbl = Instance.new("TextLabel")
-        tLbl.Size = UDim2.new(1, -24, 0, 18)
-        tLbl.Position = UDim2.new(0, 18, 0, 7)
-        tLbl.BackgroundTransparency = 1
-        tLbl.Font = Enum.Font.GothamBold
-        tLbl.TextSize = 13
-        tLbl.TextColor3 = Theme.Text
-        tLbl.TextXAlignment = Enum.TextXAlignment.Left
-        tLbl.Text = title
-        tLbl.Parent = card
+        local tLbl = label(card, title, 13, COLORS.white, Enum.Font.GothamBold)
+        tLbl.Position = UDim2.fromOffset(18, 7)
+        tLbl.Size = UDim2.new(1, -26, 0, 18)
 
-        local mLbl = Instance.new("TextLabel")
-        mLbl.Size = UDim2.new(1, -24, 0, 20)
-        mLbl.Position = UDim2.new(0, 18, 0, 27)
-        mLbl.BackgroundTransparency = 1
-        mLbl.Font = Enum.Font.Gotham
-        mLbl.TextSize = 11
-        mLbl.TextColor3 = Theme.SubText
-        mLbl.TextXAlignment = Enum.TextXAlignment.Left
+        local mLbl = label(card, msg, 11, COLORS.muted, Enum.Font.Gotham)
+        mLbl.Position = UDim2.fromOffset(18, 27)
+        mLbl.Size = UDim2.new(1, -26, 0, 22)
+        mLbl.TextWrapped = false
         mLbl.TextTruncate = Enum.TextTruncate.AtEnd
-        mLbl.Text = msg
-        mLbl.Parent = card
 
         task.wait(3)
         if card and card.Parent then
@@ -1803,192 +1779,311 @@ local function notify(title, msg, accent)
     end)
 end
 
--- Floating Restore Pill (visible when minimized)
-local MiniPill = Instance.new("TextButton")
-MiniPill.Size = UDim2.new(0, 150, 0, 38)
-MiniPill.Position = UDim2.new(0, 20, 0.5, -19)
-MiniPill.BackgroundColor3 = Theme.Sidebar
-MiniPill.Text = ""
-MiniPill.Visible = false
-MiniPill.AutoButtonColor = false
-MiniPill.Parent = ScreenGui
-makeCorner(MiniPill, 19)
-makeStroke(MiniPill, Theme.Accent, 1.5, 0.1)
-makeDraggable(MiniPill, MiniPill)
-
-local MiniDot = Instance.new("Frame")
-MiniDot.Size = UDim2.new(0, 10, 0, 10)
-MiniDot.Position = UDim2.new(0, 14, 0.5, -5)
-MiniDot.BackgroundColor3 = Theme.Success
-MiniDot.BorderSizePixel = 0
-MiniDot.Parent = MiniPill
-makeCorner(MiniDot, 5)
-
-local MiniText = Instance.new("TextLabel")
-MiniText.Size = UDim2.new(1, -34, 1, 0)
-MiniText.Position = UDim2.new(0, 30, 0, 0)
-MiniText.BackgroundTransparency = 1
-MiniText.Font = Enum.Font.GothamBold
-MiniText.TextSize = 12
-MiniText.TextColor3 = Theme.Text
-MiniText.TextXAlignment = Enum.TextXAlignment.Left
-MiniText.Text = "ABSOLUTE HUB"
-MiniText.Parent = MiniPill
-
 -- Main Window
-local MainFrame = Instance.new("Frame")
-MainFrame.Size = UDim2.new(0, 820, 0, 540)
-MainFrame.Position = UDim2.new(0.5, -410, 0.5, -270)
-MainFrame.BackgroundColor3 = Theme.Bg
-MainFrame.BorderSizePixel = 0
-MainFrame.ClipsDescendants = true
-MainFrame.Parent = ScreenGui
-makeCorner(MainFrame, 14)
-makeStroke(MainFrame, Theme.Border, 1.2, 0.2)
+local vp = Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize or Vector2.new(1920, 1080)
+local initW = (vp.X > 0) and math.clamp(vp.X - 60, 780, 1120) or 1120
+local initH = (vp.Y > 0) and math.clamp(vp.Y - 60, 520, 720) or 720
+local normalSize = UDim2.fromOffset(initW, initH)
+local normalPos = UDim2.new(0.5, -math.floor(initW / 2), 0.5, -math.floor(initH / 2))
 
--- Top Header Bar
-local Header = Instance.new("Frame")
-Header.Size = UDim2.new(1, 0, 0, 52)
-Header.BackgroundColor3 = Theme.Sidebar
-Header.BorderSizePixel = 0
-Header.Parent = MainFrame
-makeDraggable(Header, MainFrame)
+local window = make("Frame", {
+    Name = "MainWindow",
+    Size = normalSize,
+    Position = normalPos,
+    BackgroundColor3 = COLORS.bg,
+    BorderSizePixel = 0,
+    ClipsDescendants = true,
+}, ScreenGui)
+corner(window, 16)
+stroke(window, COLORS.purple, 0.12, 1.5)
 
-local HeaderLine = Instance.new("Frame")
-HeaderLine.Size = UDim2.new(1, 0, 0, 1)
-HeaderLine.Position = UDim2.new(0, 0, 1, -1)
-HeaderLine.BackgroundColor3 = Theme.Border
-HeaderLine.BorderSizePixel = 0
-HeaderLine.Parent = Header
+-- Topbar
+local topbar = make("Frame", {
+    Size = UDim2.new(1, 0, 0, 62),
+    BackgroundColor3 = COLORS.panel,
+    BorderSizePixel = 0,
+}, window)
+make("Frame", {
+    Position = UDim2.new(0, 0, 1, -2),
+    Size = UDim2.new(1, 0, 0, 2),
+    BackgroundColor3 = COLORS.purple,
+    BorderSizePixel = 0,
+}, topbar)
 
-local BrandBadge = Instance.new("Frame")
-BrandBadge.Size = UDim2.new(0, 30, 0, 30)
-BrandBadge.Position = UDim2.new(0, 14, 0.5, -15)
-BrandBadge.BackgroundColor3 = Theme.Accent
-BrandBadge.BorderSizePixel = 0
-BrandBadge.Parent = Header
-makeCorner(BrandBadge, 8)
+local brand = label(topbar, "✦  ABSOLUTE HUB", 21, COLORS.purpleSoft, Enum.Font.GothamBold)
+brand.Position = UDim2.fromOffset(22, 0)
+brand.Size = UDim2.new(0, 200, 1, 0)
 
-local BrandGrad = Instance.new("UIGradient")
-BrandGrad.Color = ColorSequence.new(Theme.Accent, Theme.AccentCyan)
-BrandGrad.Rotation = 45
-BrandGrad.Parent = BrandBadge
+local subtitle = label(topbar, "ANIME PARADISE  •  v2.0", 10, COLORS.muted, Enum.Font.GothamMedium)
+subtitle.Position = UDim2.fromOffset(226, 3)
+subtitle.Size = UDim2.new(0, 175, 1, 0)
 
-local BrandGlyph = Instance.new("TextLabel")
-BrandGlyph.Size = UDim2.new(1, 0, 1, 0)
-BrandGlyph.BackgroundTransparency = 1
-BrandGlyph.Font = Enum.Font.GothamBlack
-BrandGlyph.TextSize = 16
-BrandGlyph.TextColor3 = Color3.new(1, 1, 1)
-BrandGlyph.Text = "A"
-BrandGlyph.Parent = BrandBadge
+-- Live Status Pill in Topbar
+local StatusPill = make("Frame", {
+    AnchorPoint = Vector2.new(0, 0.5),
+    Position = UDim2.new(0, 408, 0.5, 0),
+    Size = UDim2.new(1, -686, 0, 32),
+    BackgroundColor3 = COLORS.panel2,
+    BorderSizePixel = 0,
+}, topbar)
+corner(StatusPill, 15)
+stroke(StatusPill, COLORS.border, 0.35, 1)
 
-local TitleLbl = Instance.new("TextLabel")
-TitleLbl.Size = UDim2.new(0, 160, 0, 20)
-TitleLbl.Position = UDim2.new(0, 54, 0, 8)
-TitleLbl.BackgroundTransparency = 1
-TitleLbl.Font = Enum.Font.GothamBlack
-TitleLbl.TextSize = 15
-TitleLbl.TextColor3 = Theme.Text
-TitleLbl.TextXAlignment = Enum.TextXAlignment.Left
-TitleLbl.Text = "ABSOLUTE HUB"
-TitleLbl.Parent = Header
+local StatusDot = make("Frame", {
+    Size = UDim2.fromOffset(8, 8),
+    Position = UDim2.new(0, 12, 0.5, -4),
+    BackgroundColor3 = COLORS.green,
+    BorderSizePixel = 0,
+}, StatusPill)
+corner(StatusDot, 4)
 
-local SubTitleLbl = Instance.new("TextLabel")
-SubTitleLbl.Size = UDim2.new(0, 190, 0, 14)
-SubTitleLbl.Position = UDim2.new(0, 54, 0, 29)
-SubTitleLbl.BackgroundTransparency = 1
-SubTitleLbl.Font = Enum.Font.Gotham
-SubTitleLbl.TextSize = 11
-SubTitleLbl.TextColor3 = Theme.AccentCyan
-SubTitleLbl.TextXAlignment = Enum.TextXAlignment.Left
-SubTitleLbl.Text = "v2.0  •  All Worlds & Raids"
-SubTitleLbl.Parent = Header
-
--- Header Live Status Pill
-local StatusPill = Instance.new("Frame")
-StatusPill.Size = UDim2.new(0, 290, 0, 30)
-StatusPill.Position = UDim2.new(0.5, -90, 0.5, -15)
-StatusPill.BackgroundColor3 = Theme.Card
-StatusPill.Parent = Header
-makeCorner(StatusPill, 15)
-makeStroke(StatusPill, Theme.Border, 1, 0.4)
-
-local StatusDot = Instance.new("Frame")
-StatusDot.Size = UDim2.new(0, 8, 0, 8)
-StatusDot.Position = UDim2.new(0, 12, 0.5, -4)
-StatusDot.BackgroundColor3 = Theme.Success
-StatusDot.BorderSizePixel = 0
-StatusDot.Parent = StatusPill
-makeCorner(StatusDot, 4)
-
-local StatusPillText = Instance.new("TextLabel")
-StatusPillText.Size = UDim2.new(1, -28, 1, 0)
-StatusPillText.Position = UDim2.new(0, 26, 0, 0)
-StatusPillText.BackgroundTransparency = 1
-StatusPillText.Font = Enum.Font.GothamMedium
-StatusPillText.TextSize = 11
-StatusPillText.TextColor3 = Theme.Text
-StatusPillText.TextXAlignment = Enum.TextXAlignment.Left
+local StatusPillText = label(StatusPill, "Idle / Scanning", 11, COLORS.white, Enum.Font.GothamMedium)
+StatusPillText.Position = UDim2.fromOffset(26, 0)
+StatusPillText.Size = UDim2.new(1, -34, 1, 0)
+StatusPillText.TextWrapped = false
 StatusPillText.TextTruncate = Enum.TextTruncate.AtEnd
-StatusPillText.Text = "Idle / Scanning"
-StatusPillText.Parent = StatusPill
 
--- Header Quick Master Pause Button
-local MasterPauseBtn = Instance.new("TextButton")
-MasterPauseBtn.Size = UDim2.new(0, 108, 0, 30)
-MasterPauseBtn.Position = UDim2.new(1, -186, 0.5, -15)
-MasterPauseBtn.BackgroundColor3 = Config.MasterPaused and Theme.Warning or Theme.Elevated
-MasterPauseBtn.Font = Enum.Font.GothamBold
-MasterPauseBtn.TextSize = 11
-MasterPauseBtn.TextColor3 = Config.MasterPaused and Color3.new(0, 0, 0) or Theme.Text
-MasterPauseBtn.Text = Config.MasterPaused and "▶ RESUME" or "⏸ PAUSE ALL"
-MasterPauseBtn.AutoButtonColor = false
-MasterPauseBtn.Parent = Header
-makeCorner(MasterPauseBtn, 8)
-makeStroke(MasterPauseBtn, Theme.Border, 1, 0.3)
+-- Topbar Master Pause Button
+local MasterPauseBtn = make("TextButton", {
+    AnchorPoint = Vector2.new(1, 0.5),
+    Position = UDim2.new(1, -140, 0.5, 0),
+    Size = UDim2.fromOffset(118, 32),
+    BackgroundColor3 = Config.MasterPaused and COLORS.yellow or COLORS.panel2,
+    BorderSizePixel = 0,
+    Font = Enum.Font.GothamBold,
+    TextSize = 11,
+    TextColor3 = Config.MasterPaused and Color3.new(0, 0, 0) or COLORS.white,
+    Text = Config.MasterPaused and "▶ RESUME" or "⏸ PAUSE ALL",
+    AutoButtonColor = false,
+}, topbar)
+corner(MasterPauseBtn, 8)
+stroke(MasterPauseBtn, COLORS.border, 0.35, 1)
+
+-- Window Control Buttons
+local windowButtons = make("Frame", {
+    BackgroundTransparency = 1,
+    AnchorPoint = Vector2.new(1, 0.5),
+    Position = UDim2.new(1, -16, 0.5, 0),
+    Size = UDim2.fromOffset(112, 34),
+}, topbar)
+
+local function titleButton(text, color, x)
+    local b = make("TextButton", {
+        Text = text,
+        Font = Enum.Font.GothamBold,
+        TextSize = 16,
+        TextColor3 = color,
+        BackgroundColor3 = COLORS.panel2,
+        BorderSizePixel = 0,
+        Position = UDim2.fromOffset(x, 0),
+        Size = UDim2.fromOffset(32, 32),
+        AutoButtonColor = true,
+    }, windowButtons)
+    corner(b, 8)
+    stroke(b, COLORS.border, 0.45, 1)
+    return b
+end
+
+local minimize = titleButton("—", COLORS.white, 0)
+local maximize = titleButton("□", COLORS.purpleSoft, 38)
+local close = titleButton("×", COLORS.red, 76)
+
+-- Sidebar
+local sidebar = make("Frame", {
+    Position = UDim2.fromOffset(0, 62),
+    Size = UDim2.new(0, 224, 1, -62),
+    BackgroundColor3 = COLORS.panel,
+    BorderSizePixel = 0,
+}, window)
+make("Frame", {
+    AnchorPoint = Vector2.new(1, 0),
+    Position = UDim2.new(1, 0, 0, 0),
+    Size = UDim2.new(0, 1, 1, 0),
+    BackgroundColor3 = COLORS.border,
+    BackgroundTransparency = 0.35,
+    BorderSizePixel = 0,
+}, sidebar)
+
+local sideHeading = label(sidebar, "WORKSPACE", 10, COLORS.muted, Enum.Font.GothamBold)
+sideHeading.Position = UDim2.fromOffset(18, 18)
+sideHeading.Size = UDim2.new(1, -36, 0, 22)
+
+local nav = make("ScrollingFrame", {
+    Position = UDim2.fromOffset(10, 48),
+    Size = UDim2.new(1, -20, 1, -104),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 3,
+    ScrollBarImageColor3 = COLORS.purple,
+    CanvasSize = UDim2.new(),
+    AutomaticCanvasSize = Enum.AutomaticSize.Y,
+}, sidebar)
+make("UIListLayout", {
+    Padding = UDim.new(0, 6),
+    SortOrder = Enum.SortOrder.LayoutOrder,
+}, nav)
+
+local sideFoot = label(
+    sidebar,
+    (Config.MasterPaused and "●  PAUSED  •  " or "●  ACTIVE  •  ") .. (Config.UIKeybind or "RightShift"),
+    10,
+    Config.MasterPaused and COLORS.yellow or COLORS.green,
+    Enum.Font.GothamBold
+)
+sideFoot.Position = UDim2.new(0, 18, 1, -40)
+sideFoot.Size = UDim2.new(1, -30, 0, 24)
+
+local function syncPauseVisuals()
+    MasterPauseBtn.BackgroundColor3 = Config.MasterPaused and COLORS.yellow or COLORS.panel2
+    MasterPauseBtn.TextColor3 = Config.MasterPaused and Color3.new(0, 0, 0) or COLORS.white
+    MasterPauseBtn.Text = Config.MasterPaused and "▶ RESUME" or "⏸ PAUSE ALL"
+    sideFoot.Text = (Config.MasterPaused and "●  PAUSED  •  " or "●  ACTIVE  •  ") .. (Config.UIKeybind or "RightShift")
+    sideFoot.TextColor3 = Config.MasterPaused and COLORS.yellow or COLORS.green
+end
 
 MasterPauseBtn.MouseButton1Click:Connect(function()
     Config.MasterPaused = not Config.MasterPaused
-    MasterPauseBtn.BackgroundColor3 = Config.MasterPaused and Theme.Warning or Theme.Elevated
-    MasterPauseBtn.TextColor3 = Config.MasterPaused and Color3.new(0, 0, 0) or Theme.Text
-    MasterPauseBtn.Text = Config.MasterPaused and "▶ RESUME" or "⏸ PAUSE ALL"
-    notify("Absolute Hub", Config.MasterPaused and "All automation PAUSED" or "Automation RESUMED", Config.MasterPaused and Theme.Warning or Theme.Success)
+    syncPauseVisuals()
+    notify("Absolute Hub", Config.MasterPaused and "All automation PAUSED" or "Automation RESUMED", Config.MasterPaused and COLORS.yellow or COLORS.green)
 end)
 
--- Minimize & Close Buttons
-local MinBtn = Instance.new("TextButton")
-MinBtn.Size = UDim2.new(0, 30, 0, 30)
-MinBtn.Position = UDim2.new(1, -70, 0.5, -15)
-MinBtn.BackgroundColor3 = Theme.Elevated
-MinBtn.Font = Enum.Font.GothamBold
-MinBtn.TextSize = 14
-MinBtn.TextColor3 = Theme.Text
-MinBtn.Text = "—"
-MinBtn.Parent = Header
-makeCorner(MinBtn, 8)
+-- Content Area
+local content = make("Frame", {
+    Position = UDim2.fromOffset(224, 62),
+    Size = UDim2.new(1, -224, 1, -62),
+    BackgroundTransparency = 1,
+}, window)
 
-local CloseBtn = Instance.new("TextButton")
-CloseBtn.Size = UDim2.new(0, 30, 0, 30)
-CloseBtn.Position = UDim2.new(1, -36, 0.5, -15)
-CloseBtn.BackgroundColor3 = Color3.fromRGB(65, 28, 36)
-CloseBtn.Font = Enum.Font.GothamBold
-CloseBtn.TextSize = 13
-CloseBtn.TextColor3 = Theme.Danger
-CloseBtn.Text = "✕"
-CloseBtn.Parent = Header
-makeCorner(CloseBtn, 8)
+local pageHeader = make("Frame", {
+    Position = UDim2.fromOffset(24, 18),
+    Size = UDim2.new(1, -48, 0, 62),
+    BackgroundTransparency = 1,
+}, content)
 
-local function setMinimized(state)
-    MainFrame.Visible = not state
-    MiniPill.Visible = state
+local pageTitle = label(pageHeader, "Dashboard", 25, COLORS.white, Enum.Font.GothamBold)
+pageTitle.Size = UDim2.new(1, 0, 0, 34)
+local pageDesc = label(pageHeader, "Overview", 12, COLORS.muted)
+pageDesc.Position = UDim2.fromOffset(0, 34)
+pageDesc.Size = UDim2.new(1, 0, 0, 22)
+
+local pageBodyHolder = make("Frame", {
+    Position = UDim2.fromOffset(24, 94),
+    Size = UDim2.new(1, -48, 1, -116),
+    BackgroundTransparency = 1,
+}, content)
+
+-- Resize Grip
+local grip = make("TextButton", {
+    Name = "ResizeGrip",
+    AnchorPoint = Vector2.new(1, 1),
+    Position = UDim2.new(1, -5, 1, -5),
+    Size = UDim2.fromOffset(22, 22),
+    BackgroundColor3 = COLORS.purple2,
+    BorderSizePixel = 0,
+    Text = "◢",
+    TextColor3 = COLORS.white,
+    TextSize = 13,
+    Font = Enum.Font.GothamBold,
+    ZIndex = 20,
+}, window)
+corner(grip, 6)
+
+-- Window Drag / Resize / Min / Max / Close / Keybind
+local minimized = false
+local maximized = false
+
+local function applyChromeVisibility()
+    sidebar.Visible = not minimized
+    content.Visible = not minimized
+    grip.Visible = (not minimized) and (not maximized)
+    subtitle.Visible = not minimized
+    StatusPill.Visible = not minimized
+    MasterPauseBtn.Visible = not minimized
 end
 
-MinBtn.MouseButton1Click:Connect(function()
-    setMinimized(true)
+local dragging, dragStart, startPosition = false, nil, nil
+topbar.InputBegan:Connect(function(input)
+    if (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) and not maximized then
+        dragging = true
+        dragStart = input.Position
+        startPosition = window.Position
+    end
 end)
-MiniPill.MouseButton1Click:Connect(function()
-    setMinimized(false)
+addConnection(UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        local nextPos = UDim2.new(
+            startPosition.X.Scale, startPosition.X.Offset + delta.X,
+            startPosition.Y.Scale, startPosition.Y.Offset + delta.Y
+        )
+        window.Position = nextPos
+        if not minimized and not maximized then
+            normalPos = nextPos
+        end
+    end
+end))
+addConnection(UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end))
+
+local resizing, resizeStart, startSize = false, nil, nil
+grip.InputBegan:Connect(function(input)
+    if (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) and not minimized and not maximized then
+        resizing = true
+        resizeStart = input.Position
+        startSize = window.AbsoluteSize
+    end
+end)
+addConnection(UserInputService.InputChanged:Connect(function(input)
+    if resizing and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - resizeStart
+        local w = math.clamp(startSize.X + delta.X, 780, 1500)
+        local h = math.clamp(startSize.Y + delta.Y, 520, 1000)
+        normalSize = UDim2.fromOffset(w, h)
+        window.Size = normalSize
+    end
+end))
+addConnection(UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        resizing = false
+    end
+end))
+
+minimize.MouseButton1Click:Connect(function()
+    if not minimized and not maximized then
+        normalSize = window.Size
+        normalPos = window.Position
+    end
+    minimized = not minimized
+    applyChromeVisibility()
+    if minimized then
+        window.Size = UDim2.fromOffset(420, 62)
+    elseif maximized then
+        window.Size = UDim2.new(1, -40, 1, -40)
+        window.Position = UDim2.fromOffset(20, 20)
+    else
+        window.Size = normalSize
+        window.Position = normalPos
+    end
+end)
+
+maximize.MouseButton1Click:Connect(function()
+    if not maximized and not minimized then
+        normalSize = window.Size
+        normalPos = window.Position
+    end
+    maximized = not maximized
+    minimized = false
+    applyChromeVisibility()
+    if maximized then
+        window.Size = UDim2.new(1, -40, 1, -40)
+        window.Position = UDim2.fromOffset(20, 20)
+    else
+        window.Size = normalSize
+        window.Position = normalPos
+    end
 end)
 
 local function fullUnload()
@@ -2009,284 +2104,220 @@ if getgenv then
     getgenv().AbsoluteHubCleanup = fullUnload
 end
 
-CloseBtn.MouseButton1Click:Connect(fullUnload)
+close.MouseButton1Click:Connect(fullUnload)
 
 addConnection(UserInputService.InputBegan:Connect(function(input, gp)
     if gp then return end
     local ok, kc = pcall(function() return Enum.KeyCode[Config.UIKeybind] end)
     if ok and kc and input.KeyCode == kc then
-        setMinimized(MainFrame.Visible)
+        window.Visible = not window.Visible
     end
 end))
 
--- Left Sidebar & Content Area
-local Sidebar = Instance.new("Frame")
-Sidebar.Size = UDim2.new(0, 178, 1, -52)
-Sidebar.Position = UDim2.new(0, 0, 0, 52)
-Sidebar.BackgroundColor3 = Theme.Sidebar
-Sidebar.BorderSizePixel = 0
-Sidebar.Parent = MainFrame
-
-local SideDivider = Instance.new("Frame")
-SideDivider.Size = UDim2.new(0, 1, 1, 0)
-SideDivider.Position = UDim2.new(1, -1, 0, 0)
-SideDivider.BackgroundColor3 = Theme.Border
-SideDivider.BorderSizePixel = 0
-SideDivider.Parent = Sidebar
-
-local SideList = Instance.new("ScrollingFrame")
-SideList.Size = UDim2.new(1, 0, 1, -46)
-SideList.BackgroundTransparency = 1
-SideList.ScrollBarThickness = 0
-SideList.CanvasSize = UDim2.new(0, 0, 0, 0)
-SideList.AutomaticCanvasSize = Enum.AutomaticSize.Y
-SideList.Parent = Sidebar
-makePadding(SideList, 12, 12, 10, 10)
-
-local SideLayout = Instance.new("UIListLayout")
-SideLayout.Padding = UDim.new(0, 6)
-SideLayout.Parent = SideList
-
-local SideFooter = Instance.new("TextLabel")
-SideFooter.Size = UDim2.new(1, -20, 0, 32)
-SideFooter.Position = UDim2.new(0, 10, 1, -38)
-SideFooter.BackgroundColor3 = Theme.Card
-SideFooter.Font = Enum.Font.GothamMedium
-SideFooter.TextSize = 10
-SideFooter.TextColor3 = Theme.SubText
-SideFooter.Text = "Toggle UI: " .. (Config.UIKeybind or "RightShift")
-SideFooter.Parent = Sidebar
-makeCorner(SideFooter, 8)
-
-local ContentHolder = Instance.new("Frame")
-ContentHolder.Size = UDim2.new(1, -178, 1, -52)
-ContentHolder.Position = UDim2.new(0, 178, 0, 52)
-ContentHolder.BackgroundTransparency = 1
-ContentHolder.Parent = MainFrame
-
---// UI Component Builder Library
+--// UI Component Builder Library (Dark Purple + Black Premium Style)
 local Tabs = {}
 local TabButtons = {}
 local ActiveTabName = nil
 local UIRefreshCallbacks = {}
 
-local function registerRefresh(fn)
-    table.insert(UIRefreshCallbacks, fn)
+local function registerRefresh(fn, aliveObj)
+    table.insert(UIRefreshCallbacks, {Fn = fn, Alive = aliveObj})
 end
 
-local function refreshAllUI()
-    for _, fn in ipairs(UIRefreshCallbacks) do
-        pcall(fn)
+local function refreshAllUI(skipFn)
+    for i = #UIRefreshCallbacks, 1, -1 do
+        local entry = UIRefreshCallbacks[i]
+        if entry.Alive and not entry.Alive.Parent then
+            table.remove(UIRefreshCallbacks, i)
+        elseif entry.Fn ~= skipFn then
+            pcall(entry.Fn)
+        end
     end
 end
 
-local function createTab(name, icon)
-    local page = Instance.new("ScrollingFrame")
-    page.Size = UDim2.new(1, 0, 1, 0)
-    page.BackgroundTransparency = 1
-    page.ScrollBarThickness = 4
-    page.ScrollBarImageColor3 = Theme.Accent
-    page.CanvasSize = UDim2.new(0, 0, 0, 0)
-    page.AutomaticCanvasSize = Enum.AutomaticSize.Y
-    page.Visible = false
-    page.Parent = ContentHolder
-    makePadding(page, 14, 18, 16, 16)
+local function createTab(name, icon, descText, order)
+    local page = make("ScrollingFrame", {
+        Size = UDim2.new(1, 0, 1, 0),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ScrollBarThickness = 4,
+        ScrollBarImageColor3 = COLORS.purple,
+        CanvasSize = UDim2.new(),
+        AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        Visible = false,
+    }, pageBodyHolder)
+    make("UIListLayout", {
+        Padding = UDim.new(0, 12),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+    }, page)
+    padding(page, 0, 8, 0, 6)
 
-    local layout = Instance.new("UIListLayout")
-    layout.Padding = UDim.new(0, 10)
-    layout.SortOrder = Enum.SortOrder.LayoutOrder
-    layout.Parent = page
+    local btn = make("TextButton", {
+        Size = UDim2.new(1, 0, 0, 46),
+        BackgroundColor3 = COLORS.panel,
+        BorderSizePixel = 0,
+        Text = "",
+        LayoutOrder = order or (#Tabs + 1),
+        AutoButtonColor = true,
+    }, nav)
+    corner(btn, 9)
 
-    local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, 0, 0, 38)
-    btn.BackgroundColor3 = Theme.Sidebar
-    btn.AutoButtonColor = false
-    btn.Text = ""
-    btn.Parent = SideList
-    makeCorner(btn, 9)
+    local iconLbl = label(btn, icon or "✦", 19, COLORS.purpleSoft, Enum.Font.GothamBold)
+    iconLbl.Position = UDim2.fromOffset(12, 0)
+    iconLbl.Size = UDim2.fromOffset(28, 46)
 
-    local ind = Instance.new("Frame")
-    ind.Size = UDim2.new(0, 3, 0, 20)
-    ind.Position = UDim2.new(0, 4, 0.5, -10)
-    ind.BackgroundColor3 = Theme.Accent
-    ind.Visible = false
-    ind.BorderSizePixel = 0
-    ind.Parent = btn
-    makeCorner(ind, 2)
+    local nameLbl = label(btn, name, 12, COLORS.white, Enum.Font.GothamBold)
+    nameLbl.Position = UDim2.fromOffset(46, 4)
+    nameLbl.Size = UDim2.new(1, -52, 0, 20)
+    nameLbl.TextWrapped = false
+    nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
 
-    local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.new(1, -18, 1, 0)
-    lbl.Position = UDim2.new(0, 14, 0, 0)
-    lbl.BackgroundTransparency = 1
-    lbl.Font = Enum.Font.GothamSemibold
-    lbl.TextSize = 12
-    lbl.TextColor3 = Theme.SubText
-    lbl.TextXAlignment = Enum.TextXAlignment.Left
-    lbl.Text = (icon and (icon .. "  ") or "") .. name
-    lbl.Parent = btn
+    local descLbl = label(btn, descText or "", 9, COLORS.muted)
+    descLbl.Position = UDim2.fromOffset(46, 23)
+    descLbl.Size = UDim2.new(1, -52, 0, 16)
+    descLbl.TextWrapped = false
+    descLbl.TextTruncate = Enum.TextTruncate.AtEnd
 
-    Tabs[name] = page
-    TabButtons[name] = {Btn = btn, Ind = ind, Lbl = lbl}
+    Tabs[name] = {Page = page, Desc = descText or ""}
+    TabButtons[name] = btn
 
     btn.MouseButton1Click:Connect(function()
-        for tName, p in pairs(Tabs) do
-            p.Visible = (tName == name)
-            local tb = TabButtons[tName]
-            if tName == name then
-                TweenService:Create(tb.Btn, TweenInfo.new(0.15), {BackgroundColor3 = Theme.Elevated}):Play()
-                tb.Ind.Visible = true
-                tb.Lbl.TextColor3 = Theme.Text
-            else
-                TweenService:Create(tb.Btn, TweenInfo.new(0.15), {BackgroundColor3 = Theme.Sidebar}):Play()
-                tb.Ind.Visible = false
-                tb.Lbl.TextColor3 = Theme.SubText
+        for tName, info in pairs(Tabs) do
+            info.Page.Visible = (tName == name)
+            local b = TabButtons[tName]
+            if b then
+                TweenService:Create(b, TweenInfo.new(0.15), {
+                    BackgroundColor3 = (tName == name) and COLORS.purple2 or COLORS.panel
+                }):Play()
             end
         end
         ActiveTabName = name
+        pageTitle.Text = name
+        pageDesc.Text = descText or ""
     end)
 
     if not ActiveTabName then
         ActiveTabName = name
         page.Visible = true
-        btn.BackgroundColor3 = Theme.Elevated
-        ind.Visible = true
-        lbl.TextColor3 = Theme.Text
+        btn.BackgroundColor3 = COLORS.purple2
+        pageTitle.Text = name
+        pageDesc.Text = descText or ""
     end
 
     return page
 end
 
-local function createSection(parent, title, subtitle)
-    local card = Instance.new("Frame")
-    card.Size = UDim2.new(1, 0, 0, 0)
-    card.AutomaticSize = Enum.AutomaticSize.Y
-    card.BackgroundColor3 = Theme.Card
-    card.Parent = parent
-    makeCorner(card, 11)
-    makeStroke(card, Theme.Border, 1, 0.45)
-    makePadding(card, 12, 12, 14, 14)
+local function createSection(parent, title, sub)
+    local card = make("Frame", {
+        Size = UDim2.new(1, 0, 0, 0),
+        AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundColor3 = COLORS.panel,
+        BorderSizePixel = 0,
+    }, parent)
+    corner(card, 12)
+    stroke(card, COLORS.border, 0.55, 1)
+    padding(card, 14, 14, 16, 16)
 
-    local lay = Instance.new("UIListLayout")
-    lay.Padding = UDim.new(0, 8)
-    lay.SortOrder = Enum.SortOrder.LayoutOrder
-    lay.Parent = card
+    make("UIListLayout", {
+        Padding = UDim.new(0, 8),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+    }, card)
 
-    local headerBox = Instance.new("Frame")
-    headerBox.Size = UDim2.new(1, 0, 0, subtitle and 32 or 20)
-    headerBox.BackgroundTransparency = 1
-    headerBox.LayoutOrder = 0
-    headerBox.Parent = card
+    local headerBox = make("Frame", {
+        Size = UDim2.new(1, 0, 0, sub and 42 or 24),
+        BackgroundTransparency = 1,
+        LayoutOrder = 0,
+    }, card)
 
-    local tLbl = Instance.new("TextLabel")
-    tLbl.Size = UDim2.new(1, 0, 0, 18)
-    tLbl.BackgroundTransparency = 1
-    tLbl.Font = Enum.Font.GothamBold
-    tLbl.TextSize = 13
-    tLbl.TextColor3 = Theme.Text
-    tLbl.TextXAlignment = Enum.TextXAlignment.Left
-    tLbl.Text = title
-    tLbl.Parent = headerBox
+    local tLbl = label(headerBox, title, 15, COLORS.white, Enum.Font.GothamBold)
+    tLbl.Size = UDim2.new(1, 0, 0, 22)
 
-    if subtitle then
-        local sLbl = Instance.new("TextLabel")
-        sLbl.Size = UDim2.new(1, 0, 0, 14)
-        sLbl.Position = UDim2.new(0, 0, 0, 18)
-        sLbl.BackgroundTransparency = 1
-        sLbl.Font = Enum.Font.Gotham
-        sLbl.TextSize = 11
-        sLbl.TextColor3 = Theme.SubText
-        sLbl.TextXAlignment = Enum.TextXAlignment.Left
-        sLbl.Text = subtitle
-        sLbl.Parent = headerBox
+    if sub then
+        local sLbl = label(headerBox, sub, 11, COLORS.muted, Enum.Font.Gotham)
+        sLbl.Position = UDim2.fromOffset(0, 22)
+        sLbl.Size = UDim2.new(1, 0, 0, 18)
+        sLbl.TextWrapped = false
+        sLbl.TextTruncate = Enum.TextTruncate.AtEnd
     end
 
     return card
 end
 
-local function createToggle(parent, title, desc, getter, setter)
-    local row = Instance.new("Frame")
-    row.Size = UDim2.new(1, 0, 0, desc and 46 or 34)
-    row.BackgroundColor3 = Theme.Elevated
-    row.BackgroundTransparency = 0.35
-    row.Parent = parent
-    makeCorner(row, 8)
+local function createToggle(parent, titleText, descText, getter, setter)
+    local card = make("Frame", {
+        Size = UDim2.new(1, 0, 0, descText and 62 or 48),
+        BackgroundColor3 = COLORS.panel2,
+        BorderSizePixel = 0,
+    }, parent)
+    corner(card, 10)
+    stroke(card, COLORS.border, 0.62, 1)
 
-    local tLbl = Instance.new("TextLabel")
-    tLbl.Size = UDim2.new(1, -72, 0, 18)
-    tLbl.Position = UDim2.new(0, 12, 0, desc and 6 or 8)
-    tLbl.BackgroundTransparency = 1
-    tLbl.Font = Enum.Font.GothamSemibold
-    tLbl.TextSize = 12
-    tLbl.TextColor3 = Theme.Text
-    tLbl.TextXAlignment = Enum.TextXAlignment.Left
-    tLbl.Text = title
-    tLbl.Parent = row
+    local tLbl = label(card, titleText, 13, COLORS.white, Enum.Font.GothamMedium)
+    tLbl.Position = UDim2.fromOffset(15, descText and 8 or 0)
+    tLbl.Size = UDim2.new(1, -104, 0, descText and 20 or 48)
+    tLbl.TextWrapped = false
+    tLbl.TextTruncate = Enum.TextTruncate.AtEnd
 
-    if desc then
-        local dLbl = Instance.new("TextLabel")
-        dLbl.Size = UDim2.new(1, -72, 0, 14)
-        dLbl.Position = UDim2.new(0, 12, 0, 25)
-        dLbl.BackgroundTransparency = 1
-        dLbl.Font = Enum.Font.Gotham
-        dLbl.TextSize = 10
-        dLbl.TextColor3 = Theme.SubText
-        dLbl.TextXAlignment = Enum.TextXAlignment.Left
+    if descText then
+        local dLbl = label(card, descText, 11, COLORS.muted, Enum.Font.Gotham)
+        dLbl.Position = UDim2.fromOffset(15, 29)
+        dLbl.Size = UDim2.new(1, -104, 0, 24)
+        dLbl.TextWrapped = false
         dLbl.TextTruncate = Enum.TextTruncate.AtEnd
-        dLbl.Text = desc
-        dLbl.Parent = row
     end
 
-    local switch = Instance.new("TextButton")
-    switch.Size = UDim2.new(0, 44, 0, 22)
-    switch.Position = UDim2.new(1, -56, 0.5, -11)
-    switch.Text = ""
-    switch.AutoButtonColor = false
-    switch.Parent = row
-    makeCorner(switch, 11)
-
-    local knob = Instance.new("Frame")
-    knob.Size = UDim2.new(0, 16, 0, 16)
-    knob.BackgroundColor3 = Color3.new(1, 1, 1)
-    knob.BorderSizePixel = 0
-    knob.Parent = switch
-    makeCorner(knob, 8)
+    local switch = make("TextButton", {
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -14, 0.5, 0),
+        Size = UDim2.fromOffset(68, 30),
+        BackgroundColor3 = COLORS.panel3,
+        BorderSizePixel = 0,
+        Text = "OFF",
+        TextColor3 = COLORS.white,
+        TextSize = 11,
+        Font = Enum.Font.GothamBold,
+        AutoButtonColor = true,
+    }, card)
+    corner(switch, 15)
 
     local function sync(anim)
         local val = getter() == true
-        local targetColor = val and Theme.Accent or Color3.fromRGB(52, 58, 76)
-        local targetPos = val and UDim2.new(1, -19, 0.5, -8) or UDim2.new(0, 3, 0.5, -8)
+        switch.Text = val and "ON" or "OFF"
+        local targetColor = val and COLORS.purple or COLORS.panel3
         if anim then
-            TweenService:Create(switch, TweenInfo.new(0.16), {BackgroundColor3 = targetColor}):Play()
-            TweenService:Create(knob, TweenInfo.new(0.16, Enum.EasingStyle.Quad), {Position = targetPos}):Play()
+            TweenService:Create(switch, TweenInfo.new(0.15), {BackgroundColor3 = targetColor}):Play()
         else
             switch.BackgroundColor3 = targetColor
-            knob.Position = targetPos
         end
     end
 
     sync(false)
-    registerRefresh(function() sync(false) end)
+    local syncRef = function() sync(false) end
+    registerRefresh(syncRef, card)
 
     switch.MouseButton1Click:Connect(function()
         local nextVal = not (getter() == true)
         setter(nextVal)
         sync(true)
+        refreshAllUI(syncRef)
     end)
 
-    return row, sync
+    return card, sync
 end
 
-local function createButton(parent, label, color, callback)
-    local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, 0, 0, 34)
-    btn.BackgroundColor3 = color or Theme.Accent
-    btn.Font = Enum.Font.GothamBold
-    btn.TextSize = 12
-    btn.TextColor3 = Color3.new(1, 1, 1)
-    btn.Text = label
-    btn.AutoButtonColor = false
-    btn.Parent = parent
-    makeCorner(btn, 8)
+local function createButton(parent, labelText, color, callback)
+    local btn = make("TextButton", {
+        Size = UDim2.new(1, 0, 0, 38),
+        BackgroundColor3 = color or COLORS.purple2,
+        BorderSizePixel = 0,
+        Font = Enum.Font.GothamBold,
+        TextSize = 12,
+        TextColor3 = COLORS.white,
+        Text = labelText,
+        AutoButtonColor = false,
+    }, parent)
+    corner(btn, 10)
+    stroke(btn, COLORS.border, 0.5, 1)
 
     btn.MouseEnter:Connect(function()
         TweenService:Create(btn, TweenInfo.new(0.12), {BackgroundTransparency = 0.15}):Play()
@@ -2300,62 +2331,65 @@ local function createButton(parent, label, color, callback)
     return btn
 end
 
-local function createStepper(parent, title, minVal, maxVal, step, getter, setter, suffix)
-    local row = Instance.new("Frame")
-    row.Size = UDim2.new(1, 0, 0, 36)
-    row.BackgroundColor3 = Theme.Elevated
-    row.BackgroundTransparency = 0.35
-    row.Parent = parent
-    makeCorner(row, 8)
+local function createStepper(parent, titleText, minVal, maxVal, step, getter, setter, suffix)
+    local row = make("Frame", {
+        Size = UDim2.new(1, 0, 0, 48),
+        BackgroundColor3 = COLORS.panel2,
+        BorderSizePixel = 0,
+    }, parent)
+    corner(row, 10)
+    stroke(row, COLORS.border, 0.62, 1)
 
-    local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.new(1, -150, 1, 0)
-    lbl.Position = UDim2.new(0, 12, 0, 0)
-    lbl.BackgroundTransparency = 1
-    lbl.Font = Enum.Font.GothamSemibold
-    lbl.TextSize = 12
-    lbl.TextColor3 = Theme.Text
-    lbl.TextXAlignment = Enum.TextXAlignment.Left
-    lbl.Text = title
-    lbl.Parent = row
+    local lbl = label(row, titleText, 13, COLORS.white, Enum.Font.GothamMedium)
+    lbl.Position = UDim2.fromOffset(15, 0)
+    lbl.Size = UDim2.new(1, -165, 1, 0)
+    lbl.TextWrapped = false
+    lbl.TextTruncate = Enum.TextTruncate.AtEnd
 
-    local minusBtn = Instance.new("TextButton")
-    minusBtn.Size = UDim2.new(0, 26, 0, 24)
-    minusBtn.Position = UDim2.new(1, -126, 0.5, -12)
-    minusBtn.BackgroundColor3 = Theme.Card
-    minusBtn.Font = Enum.Font.GothamBold
-    minusBtn.TextSize = 14
-    minusBtn.TextColor3 = Theme.Text
-    minusBtn.Text = "-"
-    minusBtn.Parent = row
-    makeCorner(minusBtn, 6)
+    local minusBtn = make("TextButton", {
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -116, 0.5, 0),
+        Size = UDim2.fromOffset(30, 28),
+        BackgroundColor3 = COLORS.panel3,
+        BorderSizePixel = 0,
+        Font = Enum.Font.GothamBold,
+        TextSize = 15,
+        TextColor3 = COLORS.white,
+        Text = "-",
+    }, row)
+    corner(minusBtn, 8)
 
-    local valLbl = Instance.new("TextLabel")
-    valLbl.Size = UDim2.new(0, 62, 0, 24)
-    valLbl.Position = UDim2.new(1, -96, 0.5, -12)
-    valLbl.BackgroundTransparency = 1
-    valLbl.Font = Enum.Font.GothamBold
-    valLbl.TextSize = 12
-    valLbl.TextColor3 = Theme.AccentCyan
-    valLbl.Parent = row
+    local valLbl = make("TextLabel", {
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -48, 0.5, 0),
+        Size = UDim2.fromOffset(64, 28),
+        BackgroundTransparency = 1,
+        Font = Enum.Font.GothamBold,
+        TextSize = 12,
+        TextColor3 = COLORS.purpleSoft,
+        TextXAlignment = Enum.TextXAlignment.Center,
+        TextYAlignment = Enum.TextYAlignment.Center,
+    }, row)
 
-    local plusBtn = Instance.new("TextButton")
-    plusBtn.Size = UDim2.new(0, 26, 0, 24)
-    plusBtn.Position = UDim2.new(1, -32, 0.5, -12)
-    plusBtn.BackgroundColor3 = Theme.Card
-    plusBtn.Font = Enum.Font.GothamBold
-    plusBtn.TextSize = 14
-    plusBtn.TextColor3 = Theme.Text
-    plusBtn.Text = "+"
-    plusBtn.Parent = row
-    makeCorner(plusBtn, 6)
+    local plusBtn = make("TextButton", {
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -14, 0.5, 0),
+        Size = UDim2.fromOffset(30, 28),
+        BackgroundColor3 = COLORS.panel3,
+        BorderSizePixel = 0,
+        Font = Enum.Font.GothamBold,
+        TextSize = 15,
+        TextColor3 = COLORS.white,
+        Text = "+",
+    }, row)
+    corner(plusBtn, 8)
 
     local function sync()
         local v = tonumber(getter()) or minVal
         valLbl.Text = string.format("%g", math.floor(v * 100 + 0.5) / 100) .. (suffix or "")
     end
     sync()
-    registerRefresh(sync)
+    registerRefresh(sync, row)
 
     minusBtn.MouseButton1Click:Connect(function()
         local v = math.clamp((tonumber(getter()) or minVal) - step, minVal, maxVal)
@@ -2370,75 +2404,82 @@ local function createStepper(parent, title, minVal, maxVal, step, getter, setter
     return row
 end
 
-local function createDropdown(parent, title, options, getter, setter, onChanged)
-    local holder = Instance.new("Frame")
-    holder.Size = UDim2.new(1, 0, 0, 38)
-    holder.AutomaticSize = Enum.AutomaticSize.Y
-    holder.BackgroundColor3 = Theme.Elevated
-    holder.BackgroundTransparency = 0.35
-    holder.Parent = parent
-    makeCorner(holder, 8)
+local function createDropdown(parent, titleText, options, getter, setter, onChanged)
+    local holder = make("Frame", {
+        Size = UDim2.new(1, 0, 0, 48),
+        AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundColor3 = COLORS.panel2,
+        BorderSizePixel = 0,
+    }, parent)
+    corner(holder, 10)
+    stroke(holder, COLORS.border, 0.62, 1)
 
-    local topBtn = Instance.new("TextButton")
-    topBtn.Size = UDim2.new(1, 0, 0, 38)
-    topBtn.BackgroundTransparency = 1
-    topBtn.Text = ""
-    topBtn.Parent = holder
+    local topBtn = make("TextButton", {
+        Size = UDim2.new(1, 0, 0, 48),
+        BackgroundTransparency = 1,
+        Text = "",
+    }, holder)
 
-    local tLbl = Instance.new("TextLabel")
-    tLbl.Size = UDim2.new(0.55, 0, 1, 0)
-    tLbl.Position = UDim2.new(0, 12, 0, 0)
-    tLbl.BackgroundTransparency = 1
-    tLbl.Font = Enum.Font.GothamSemibold
-    tLbl.TextSize = 12
-    tLbl.TextColor3 = Theme.Text
-    tLbl.TextXAlignment = Enum.TextXAlignment.Left
-    tLbl.Text = title
-    tLbl.Parent = topBtn
+    local tLbl = label(topBtn, titleText, 13, COLORS.white, Enum.Font.GothamMedium)
+    tLbl.Position = UDim2.fromOffset(15, 0)
+    tLbl.Size = UDim2.new(0.55, -15, 1, 0)
+    tLbl.TextWrapped = false
+    tLbl.TextTruncate = Enum.TextTruncate.AtEnd
 
-    local selLbl = Instance.new("TextLabel")
-    selLbl.Size = UDim2.new(0.45, -24, 1, 0)
+    local selLbl = label(topBtn, tostring(getter()) .. "  ▾", 12, COLORS.purpleSoft, Enum.Font.GothamBold)
     selLbl.Position = UDim2.new(0.55, 0, 0, 0)
-    selLbl.BackgroundTransparency = 1
-    selLbl.Font = Enum.Font.GothamBold
-    selLbl.TextSize = 11
-    selLbl.TextColor3 = Theme.AccentCyan
+    selLbl.Size = UDim2.new(0.45, -16, 1, 0)
     selLbl.TextXAlignment = Enum.TextXAlignment.Right
-    selLbl.Text = tostring(getter()) .. "  ▾"
-    selLbl.Parent = topBtn
+    selLbl.TextWrapped = false
+    selLbl.TextTruncate = Enum.TextTruncate.AtEnd
 
-    local listFrame = Instance.new("Frame")
-    listFrame.Size = UDim2.new(1, -16, 0, 0)
-    listFrame.Position = UDim2.new(0, 8, 0, 40)
-    listFrame.AutomaticSize = Enum.AutomaticSize.Y
-    listFrame.BackgroundTransparency = 1
-    listFrame.Visible = false
-    listFrame.Parent = holder
+    local listFrame = make("Frame", {
+        Size = UDim2.new(1, -16, 0, 0),
+        Position = UDim2.fromOffset(8, 50),
+        AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundTransparency = 1,
+        Visible = false,
+    }, holder)
+    make("UIListLayout", {
+        Padding = UDim.new(0, 5),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+    }, listFrame)
+    padding(listFrame, 0, 10, 0, 0)
 
-    local lay = Instance.new("UIListLayout")
-    lay.Padding = UDim.new(0, 4)
-    lay.Parent = listFrame
-    makePadding(listFrame, 0, 8, 0, 0)
+    local function highlightSelected()
+        local cur = tostring(getter())
+        for _, ch in ipairs(listFrame:GetChildren()) do
+            if ch:IsA("TextButton") then
+                local isSel = (ch.Text == cur)
+                ch.BackgroundColor3 = isSel and COLORS.purple2 or COLORS.panel3
+                ch.TextColor3 = COLORS.white
+            end
+        end
+    end
 
     local function buildOptions(newOpts)
         for _, ch in ipairs(listFrame:GetChildren()) do
             if ch:IsA("TextButton") then ch:Destroy() end
         end
-        for _, opt in ipairs(newOpts) do
-            local ob = Instance.new("TextButton")
-            ob.Size = UDim2.new(1, 0, 0, 28)
-            ob.BackgroundColor3 = Theme.Card
-            ob.Font = Enum.Font.GothamMedium
-            ob.TextSize = 11
-            ob.TextColor3 = (getter() == opt) and Theme.AccentCyan or Theme.Text
-            ob.Text = tostring(opt)
-            ob.Parent = listFrame
-            makeCorner(ob, 6)
+        for i, opt in ipairs(newOpts) do
+            local isSel = (getter() == opt)
+            local ob = make("TextButton", {
+                Size = UDim2.new(1, 0, 0, 32),
+                BackgroundColor3 = isSel and COLORS.purple2 or COLORS.panel3,
+                BorderSizePixel = 0,
+                Font = Enum.Font.GothamMedium,
+                TextSize = 12,
+                TextColor3 = COLORS.white,
+                Text = tostring(opt),
+                LayoutOrder = i,
+            }, listFrame)
+            corner(ob, 8)
 
             ob.MouseButton1Click:Connect(function()
                 setter(opt)
                 selLbl.Text = tostring(opt) .. "  ▾"
                 listFrame.Visible = false
+                highlightSelected()
                 if onChanged then pcall(onChanged, opt) end
             end)
         end
@@ -2446,183 +2487,87 @@ local function createDropdown(parent, title, options, getter, setter, onChanged)
 
     buildOptions(options)
     registerRefresh(function()
-        selLbl.Text = tostring(getter()) .. "  ▾"
-    end)
+        selLbl.Text = tostring(getter()) .. (listFrame.Visible and "  ▴" or "  ▾")
+        highlightSelected()
+    end, holder)
 
     topBtn.MouseButton1Click:Connect(function()
         listFrame.Visible = not listFrame.Visible
         selLbl.Text = tostring(getter()) .. (listFrame.Visible and "  ▴" or "  ▾")
+        highlightSelected()
     end)
 
     return holder, buildOptions
 end
 
 -- ============================================================================
---   BUILD ALL TABS
+--   BUILD ALL TABS (13 Categories — All Original Features Preserved)
 -- ============================================================================
-local TabDash = createTab("Dashboard", "⚡")
-local TabRaids = createTab("Raids", "⚔️")
-local TabWorlds = createTab("Worlds", "🌍")
-local TabPriorities = createTab("Priorities", "🎯")
-local TabGamemodes = createTab("Gamemodes", "🏯")
-local TabQoL = createTab("Auto & QoL", "✨")
-local TabTeleport = createTab("Teleport", "🌀")
-local TabSettings = createTab("Settings", "⚙️")
+local TabDash = createTab("Dashboard", "⌂", "Overview & live telemetry", 1)
+local TabPriorities = createTab("Priority Manager", "✥", "Activity, raid & target order", 2)
+local TabRaids = createTab("Raid Manager", "◈", "Auto join & farm raids", 3)
+local TabWorlds = createTab("World Manager", "◎", "All worlds & monster filter", 4)
+local TabQuests = createTab("Quest Manager", "▣", "Story, secret & special quests", 5)
+local TabCombatMove = createTab("Movement & Combat", "⚔", "Shadow combat & warp settings", 6)
+local TabGamemodes = createTab("Gamemodes", "✧", "Bosses, trials, tower & defense", 7)
+local TabQoL = createTab("QoL Manager", "◇", "Drops, claims, codes & potions", 8)
+local TabRankMerch = createTab("Rank & Merchant", "♜", "Ranks, range & merchants", 9)
+local TabCharacter = createTab("Character Manager", "♧", "Stars, best team, haki & mount", 10)
+local TabTeleport = createTab("Teleport", "❖", "Instant world & mode warps", 11)
+local TabPerformance = createTab("Performance", "◉", "Anti-AFK, FPS & rendering", 12)
+local TabSettings = createTab("Settings", "⚙", "Keybinds, window & config", 13)
 
---// TAB 1: DASHBOARD
-local DashStatusSec = createSection(TabDash, "Live Telemetry & Quick Master Controls", "ภาพรวมการทำงานของระบบทั้งหมดในขณะนี้")
-local DashInfoLbl = Instance.new("TextLabel")
-DashInfoLbl.Size = UDim2.new(1, 0, 0, 56)
-DashInfoLbl.BackgroundColor3 = Theme.Elevated
-DashInfoLbl.BackgroundTransparency = 0.25
-DashInfoLbl.Font = Enum.Font.GothamMedium
-DashInfoLbl.TextSize = 12
-DashInfoLbl.TextColor3 = Theme.Text
-DashInfoLbl.TextXAlignment = Enum.TextXAlignment.Left
-DashInfoLbl.TextYAlignment = Enum.TextYAlignment.Center
-DashInfoLbl.Parent = DashStatusSec
-makeCorner(DashInfoLbl, 8)
-makePadding(DashInfoLbl, 6, 6, 12, 12)
+--// 1. DASHBOARD
+local DashStatusSec = createSection(TabDash, "Live Telemetry & Master Status", "ภาพรวมการทำงานของระบบทั้งหมดในขณะนี้")
+local DashInfoCard = make("Frame", {
+    Size = UDim2.new(1, 0, 0, 68),
+    AutomaticSize = Enum.AutomaticSize.Y,
+    BackgroundColor3 = COLORS.panel2,
+    BorderSizePixel = 0,
+}, DashStatusSec)
+corner(DashInfoCard, 10)
+stroke(DashInfoCard, COLORS.border, 0.5, 1)
+padding(DashInfoCard, 10, 10, 14, 14)
 
-local DashQuickSec = createSection(TabDash, "Quick Switches (สวิตช์เปิด-ปิดระบบหลัก)", "เปิดหรือปิดระบบสำคัญได้ทันทีจากหน้านี้")
-createToggle(DashQuickSec, "Auto Join Jujutsu Raid (ออโต้จอยดันจุจุตสึ)", "สแกนหาห้อง Jujutsu Raid ที่กำลังรอและเข้าร่วมอัตโนมัติ (ฟรีไม่เสียคีย์)", function() return Config.AutoJoinJujutsuRaid end, function(v) Config.AutoJoinJujutsuRaid = v refreshAllUI() end)
-createToggle(DashQuickSec, "Auto Join All Raids (ออโต้จอยทุก Raid)", "เข้าทุก Raid ที่เปิดอยู่ตามลำดับ Priorities", function() return Config.AutoJoinAllRaids end, function(v) Config.AutoJoinAllRaids = v refreshAllUI() end)
-createToggle(DashQuickSec, "Auto Farm Inside Raid (ออโต้ฟาร์มใน Raid)", "วาปตีมอนใน Raid + ทะลุบาเรีย + จัดการบอสอัตโนมัติ", function() return Config.AutoFarmRaid end, function(v) Config.AutoFarmRaid = v refreshAllUI() end)
-createToggle(DashQuickSec, "Auto Farm Selected World (ออโต้ฟาร์มแมพ)", "วาปตีมอนตาม World ที่เลือกอัตโนมัติ", function() return Config.AutoFarmWorld end, function(v) Config.AutoFarmWorld = v refreshAllUI() end)
-createToggle(DashQuickSec, "Priority Scheduler (ระบบจัดลำดับความสำคัญ)", "สลับไปทำกิจกรรมที่ Priority สูงกว่าอัตโนมัติ", function() return Config.ActivityPriorityEnabled end, function(v) Config.ActivityPriorityEnabled = v refreshAllUI() end)
-createToggle(DashQuickSec, "Auto Collect Drops (เก็บของตกอัตโนมัติ)", "เก็บไอเทม/เหรียญ/Shards ที่ดรอปทันที", function() return Config.AutoCollectDrops end, function(v) Config.AutoCollectDrops = v refreshAllUI() end)
+local DashInfoLbl = label(DashInfoCard, "Initializing telemetry...", 12, COLORS.white, Enum.Font.GothamMedium)
+DashInfoLbl.Size = UDim2.new(1, 0, 0, 48)
+DashInfoLbl.AutomaticSize = Enum.AutomaticSize.Y
 
---// TAB 2: RAIDS
-local RaidJoinSec = createSection(TabRaids, "Auto Join Raid (ระบบออโต้จอยทุก Raid)", "รองรับ Jujutsu Raid (StationKey), Ninja Village Raid และ Solo City Raid")
-createToggle(RaidJoinSec, "Auto Join Jujutsu Raid", "เข้าร่วมห้อง Jujutsu High ทันทีที่มีคนเปิด (Creator_Pays_Only = ฟรี)", function() return Config.AutoJoinJujutsuRaid end, function(v) Config.AutoJoinJujutsuRaid = v end)
-createToggle(RaidJoinSec, "Auto Join All Enabled Raids", "เข้าร่วมทุก Raid ด้านล่างที่เปิดใช้งานอยู่", function() return Config.AutoJoinAllRaids end, function(v) Config.AutoJoinAllRaids = v end)
-createToggle(RaidJoinSec, "Auto Join Open Rooms", "สแกนห้อง Queue ใน ReplicatedStorage.Gamemodes.Raid.Rooms", function() return Config.AutoJoinOpenRooms end, function(v) Config.AutoJoinOpenRooms = v end)
-createToggle(RaidJoinSec, "Auto Create Room (ใช้ Key สร้างห้องเอง)", "สร้างห้องอัตโนมัติหากไม่มีห้องเปิดอยู่และมีกุญแจ (StationKey/RaidKey/SoloKey)", function() return Config.AutoCreateRaid end, function(v) Config.AutoCreateRaid = v end)
+local DashQuickSec = createSection(TabDash, "Quick Switches (สวิตช์เปิด-ปิดระบบหลัก)", "เปิดหรือปิดระบบสำคัญได้ทันทีจากหน้านี้ (ซิงค์กับแท็บหลักอัตโนมัติ)")
+createToggle(DashQuickSec, "Auto Join Jujutsu Raid (ออโต้จอยดันจุจุตสึ)", "สแกนหาห้อง Jujutsu Raid ที่กำลังรอและเข้าร่วมอัตโนมัติ (ฟรีไม่เสียคีย์)", function() return Config.AutoJoinJujutsuRaid end, function(v) Config.AutoJoinJujutsuRaid = v end)
+createToggle(DashQuickSec, "Auto Join All Raids (ออโต้จอยทุก Raid)", "เข้าทุก Raid ที่เปิดอยู่ตามลำดับ Priorities", function() return Config.AutoJoinAllRaids end, function(v) Config.AutoJoinAllRaids = v end)
+createToggle(DashQuickSec, "Auto Farm Inside Raid (ออโต้ฟาร์มใน Raid)", "วาปตีมอนใน Raid + ทะลุบาเรีย + จัดการบอสอัตโนมัติ", function() return Config.AutoFarmRaid end, function(v) Config.AutoFarmRaid = v end)
+createToggle(DashQuickSec, "Auto Farm Selected World (ออโต้ฟาร์มแมพ)", "วาปตีมอนตาม World ที่เลือกอัตโนมัติ", function() return Config.AutoFarmWorld end, function(v) Config.AutoFarmWorld = v end)
+createToggle(DashQuickSec, "Priority Scheduler (ระบบจัดลำดับความสำคัญ)", "สลับไปทำกิจกรรมที่ Priority สูงกว่าอัตโนมัติ", function() return Config.ActivityPriorityEnabled end, function(v) Config.ActivityPriorityEnabled = v end)
+createToggle(DashQuickSec, "Auto Collect Drops (เก็บของตกอัตโนมัติ)", "เก็บไอเทม/เหรียญ/Shards ที่ดรอปทันที", function() return Config.AutoCollectDrops end, function(v) Config.AutoCollectDrops = v end)
 
-local RaidSelectSec = createSection(TabRaids, "Enable / Disable Specific Raids (เลือกเปิดปิดราย Raid)", "เลือกว่าต้องการให้ออโต้จอย Raid ไหนบ้าง")
-for _, rId in ipairs({"Jujutsu High", "Ninja Village", "Solo City"}) do
-    local info = RaidCatalog[rId]
-    createToggle(RaidSelectSec, info.Display .. " (" .. rId .. ")", "Key: " .. (info.KeyName or "None") .. (info.CreatorPaysOnly and " | Join Free" or ""), function() return Config.RaidEnabled[rId] end, function(v) Config.RaidEnabled[rId] = v end)
-end
-
-local RaidFarmSec = createSection(TabRaids, "Auto Farm Inside Raid (ระบบฟาร์มและตีมอนใน Raid)", "ทำงานทันทีเมื่อเข้าสู่โหมด Raid")
-createToggle(RaidFarmSec, "Auto Farm Raid Enemies", "วาปตีมอนทุก Room (Room1 -> Room2 -> Room3) จนจบ Raid", function() return Config.AutoFarmRaid end, function(v) Config.AutoFarmRaid = v end)
-createToggle(RaidFarmSec, "Bypass Raid Barriers", "ปิดการชนของบาเรีย Raid อัตโนมัติ ไม่ติดกำแพงระหว่างห้อง", function() return Config.RaidBarrierBypass end, function(v) Config.RaidBarrierBypass = v applyRaidBarrierBypass(v) end)
-createToggle(RaidFarmSec, "Prioritize Raid Boss (ตีบอสก่อนเมื่อบาเรียแตก)", "โฟกัสบอส (Mazorage / Madare / SoloCityBoss) ทันทีที่ปลดล็อก", function() return Config.RaidPrioritizeBoss end, function(v) Config.RaidPrioritizeBoss = v end)
-
-local RaidActionSec = createSection(TabRaids, "Manual Raid Actions & Live Rooms", "ดูห้องที่เปิดอยู่ตอนนี้หรือกดเข้า-ออกด้วยตัวเอง")
-local LiveRoomsLbl = Instance.new("TextLabel")
-LiveRoomsLbl.Size = UDim2.new(1, 0, 0, 48)
-LiveRoomsLbl.BackgroundColor3 = Theme.Elevated
-LiveRoomsLbl.BackgroundTransparency = 0.35
-LiveRoomsLbl.Font = Enum.Font.Gotham
-LiveRoomsLbl.TextSize = 11
-LiveRoomsLbl.TextColor3 = Theme.SubText
-LiveRoomsLbl.TextXAlignment = Enum.TextXAlignment.Left
-LiveRoomsLbl.Text = "Scanning active Raid rooms..."
-LiveRoomsLbl.Parent = RaidActionSec
-makeCorner(LiveRoomsLbl, 8)
-makePadding(LiveRoomsLbl, 6, 6, 12, 12)
-
-createButton(RaidActionSec, "⚡ Scan & Join Jujutsu Raid Now", Theme.Accent, function()
-    local rm = findOpenRaidRoom("Jujutsu High")
-    if rm then
-        fireBridge("Gamemodes", "Raid", "Join", rm.Name)
-        notify("Jujutsu Raid", "Joining room by " .. tostring(rm:GetAttribute("OwnerName")), Theme.Success)
-    else
-        notify("Jujutsu Raid", "No open Jujutsu Raid queue rooms right now", Theme.Warning)
-    end
-end)
-createButton(RaidActionSec, "🔑 Create Jujutsu Raid Room (1x Station Key)", Color3.fromRGB(88, 60, 180), function()
-    fireBridge("Gamemodes", "Raid", "Create", "Jujutsu High")
-    notify("Jujutsu Raid", "Sent Create Jujutsu Raid request", Theme.AccentCyan)
-end)
-createButton(RaidActionSec, "🚪 Leave Current Raid", Theme.Danger, function()
-    fireBridge("Gamemodes", "Raid", "Leave")
-end)
-
---// TAB 3: WORLDS
-local WorldFarmSec = createSection(TabWorlds, "All Worlds Auto Farm (ระบบวาปตีมอนทุก World)", "รองรับครบทั้ง 9 World หลัก + Infinite Castle + Lobby")
-createToggle(WorldFarmSec, "Enable World Auto Farm", "วาปตีมอนตาม World และรายชื่อมอนสเตอร์ที่เลือกไว้", function() return Config.AutoFarmWorld end, function(v) Config.AutoFarmWorld = v end)
-createToggle(WorldFarmSec, "Auto Use Current World (ฟาร์มแมพที่ยืนอยู่)", "ไม่ต้องสลับ World อัตโนมัติ ฟาร์มเฉพาะแมพที่อยู่ตอนนี้", function() return Config.AutoUseCurrentWorld end, function(v) Config.AutoUseCurrentWorld = v end)
-createToggle(WorldFarmSec, "Auto Teleport to Selected World", "วาปไปยัง World ที่เลือกให้อัตโนมัติเมื่ออยู่นอกโหมด", function() return Config.AutoWorldTeleport end, function(v) Config.AutoWorldTeleport = v end)
-createToggle(WorldFarmSec, "Auto Buy/Unlock Selected World", "ซื้อปลดล็อก World อัตโนมัติถ้าเงินพอ", function() return Config.AutoBuyNextWorld end, function(v) Config.AutoBuyNextWorld = v end)
-createToggle(WorldFarmSec, "Farm All Mobs in World (ตีมอนทุกตัวในแมพ)", "หากปิด สามารถติ๊กเลือกมอนสเตอร์เฉพาะตัวด้านล่างได้", function() return Config.FarmAllMobsInWorld end, function(v) Config.FarmAllMobsInWorld = v end)
-
-local MobChecklistSec = createSection(TabWorlds, "World & Monster Selector (เลือก World และมอนสเตอร์)", "เลือก World แล้วติ๊กเปิด-ปิดมอนสเตอร์ที่ต้องการฟาร์มได้เลย")
-local MobChecklistContainer = Instance.new("Frame")
-MobChecklistContainer.Size = UDim2.new(1, 0, 0, 0)
-MobChecklistContainer.AutomaticSize = Enum.AutomaticSize.Y
-MobChecklistContainer.BackgroundTransparency = 1
-MobChecklistContainer.LayoutOrder = 5
-MobChecklistContainer.Parent = MobChecklistSec
-local MobChecklistLayout = Instance.new("UIListLayout")
-MobChecklistLayout.Padding = UDim.new(0, 6)
-MobChecklistLayout.Parent = MobChecklistContainer
-
-local function rebuildMobChecklist(worldName)
-    for _, ch in ipairs(MobChecklistContainer:GetChildren()) do
-        if not ch:IsA("UIListLayout") then ch:Destroy() end
-    end
-    local wd = WorldData[worldName]
-    if not wd then return end
-    if not Config.SelectedMobs[worldName] then Config.SelectedMobs[worldName] = {} end
-
-    for _, mob in ipairs(wd.Enemies) do
-        createToggle(MobChecklistContainer, mob.Name, "Internal ID: " .. mob.Id, function()
-            return Config.SelectedMobs[worldName][mob.Id] == true
-        end, function(v)
-            Config.SelectedMobs[worldName][mob.Id] = v
-        end)
-    end
-end
-
-createDropdown(MobChecklistSec, "Select Target World", WorldOrder, function() return Config.SelectedWorld end, function(v)
-    Config.SelectedWorld = v
-end, function(newWorld)
-    rebuildMobChecklist(newWorld)
-end)
-rebuildMobChecklist(Config.SelectedWorld)
-
-local WorldQuestSec = createSection(TabWorlds, "Auto Quest System (รับ-ส่งเควสอัตโนมัติทุก World)", "รับเควสเนื้อเรื่องหลัก เควสลับ Secret Boss และเควสพิเศษ")
-createToggle(WorldQuestSec, "Auto Storyline Quests (เควสหลักทุก World)", "รับและส่งเควสประจำ World อัตโนมัติ", function() return Config.AutoQuestWorld end, function(v) Config.AutoQuestWorld = v end)
-createToggle(WorldQuestSec, "Prioritize Active Quest Target", "ตีมอนตามเควสที่กำลังทำอยู่เป็นอันดับแรก", function() return Config.PrioritizeQuestMob end, function(v) Config.PrioritizeQuestMob = v end)
-createToggle(WorldQuestSec, "Auto Secret Boss Missions", "รับและส่งเควส Secret Boss ประจำทุก World", function() return Config.AutoQuestSecret end, function(v) Config.AutoQuestSecret = v end)
-createToggle(WorldQuestSec, "Auto Special Quests (Kenjaku / Rayleigh Haki)", "รับและส่งเควส Eternal Prison และ Haki Quest อัตโนมัติ", function() return Config.AutoQuestSpecial end, function(v) Config.AutoQuestSpecial = v end)
-
---// TAB 4: PRIORITIES
+--// 2. PRIORITY MANAGER
 local PrioGeneralSec = createSection(TabPriorities, "Priority Scheduler Control (ระบบจัดลำดับความสำคัญ)", "ตัวควบคุมว่าจะให้บอททำอะไรก่อน-หลัง เมื่อมีหลายกิจกรรมเปิดพร้อมกัน")
 createToggle(PrioGeneralSec, "Enable Priority Scheduler", "เปิดใช้ระบบจัดคิวงานตามลำดับ Priority 1 -> 9", function() return Config.ActivityPriorityEnabled end, function(v) Config.ActivityPriorityEnabled = v end)
 
 local ActivityPrioSec = createSection(TabPriorities, "1. Activity Priority Order (ลำดับความสำคัญกิจกรรม)", "กด ▲ / ▼ เพื่อเรียงลำดับความสำคัญ และเปิด/ปิดทีละรายการ")
-local ActivityPrioList = Instance.new("Frame")
-ActivityPrioList.Size = UDim2.new(1, 0, 0, 0)
-ActivityPrioList.AutomaticSize = Enum.AutomaticSize.Y
-ActivityPrioList.BackgroundTransparency = 1
-ActivityPrioList.Parent = ActivityPrioSec
-local actLay = Instance.new("UIListLayout")
-actLay.Padding = UDim.new(0, 6)
-actLay.Parent = ActivityPrioList
+local ActivityPrioList = make("Frame", {
+    Size = UDim2.new(1, 0, 0, 0),
+    AutomaticSize = Enum.AutomaticSize.Y,
+    BackgroundTransparency = 1,
+}, ActivityPrioSec)
+make("UIListLayout", {Padding = UDim.new(0, 6)}, ActivityPrioList)
 
 local RaidPrioSec = createSection(TabPriorities, "2. Raid Priority Order (ลำดับความสำคัญของ Raid)", "เรียงลำดับ Raid ที่จะเลือกเข้าก่อนเมื่อเปิดพร้อมกัน")
-local RaidPrioList = Instance.new("Frame")
-RaidPrioList.Size = UDim2.new(1, 0, 0, 0)
-RaidPrioList.AutomaticSize = Enum.AutomaticSize.Y
-RaidPrioList.BackgroundTransparency = 1
-RaidPrioList.Parent = RaidPrioSec
-local rpLay = Instance.new("UIListLayout")
-rpLay.Padding = UDim.new(0, 6)
-rpLay.Parent = RaidPrioList
+local RaidPrioList = make("Frame", {
+    Size = UDim2.new(1, 0, 0, 0),
+    AutomaticSize = Enum.AutomaticSize.Y,
+    BackgroundTransparency = 1,
+}, RaidPrioSec)
+make("UIListLayout", {Padding = UDim.new(0, 6)}, RaidPrioList)
 
 local TargetPrioSec = createSection(TabPriorities, "3. Target Priority Order (ลำดับความสำคัญมอนสเตอร์)", "เรียงลำดับเป้าหมายที่จะตีใน World")
-local TargetPrioList = Instance.new("Frame")
-TargetPrioList.Size = UDim2.new(1, 0, 0, 0)
-TargetPrioList.AutomaticSize = Enum.AutomaticSize.Y
-TargetPrioList.BackgroundTransparency = 1
-TargetPrioList.Parent = TargetPrioSec
-local tpLay = Instance.new("UIListLayout")
-tpLay.Padding = UDim.new(0, 6)
-tpLay.Parent = TargetPrioList
+local TargetPrioList = make("Frame", {
+    Size = UDim2.new(1, 0, 0, 0),
+    AutomaticSize = Enum.AutomaticSize.Y,
+    BackgroundTransparency = 1,
+}, TargetPrioSec)
+make("UIListLayout", {Padding = UDim.new(0, 6)}, TargetPrioList)
 
 local function renderPriorityList(container, listTable)
     for _, ch in ipairs(container:GetChildren()) do
@@ -2630,67 +2575,71 @@ local function renderPriorityList(container, listTable)
     end
 
     for idx, item in ipairs(listTable) do
-        local row = Instance.new("Frame")
-        row.Size = UDim2.new(1, 0, 0, 36)
-        row.BackgroundColor3 = Theme.Elevated
-        row.BackgroundTransparency = 0.3
-        row.Parent = container
-        makeCorner(row, 8)
+        local row = make("Frame", {
+            Size = UDim2.new(1, 0, 0, 46),
+            BackgroundColor3 = COLORS.panel2,
+            BorderSizePixel = 0,
+            LayoutOrder = idx,
+        }, container)
+        corner(row, 10)
+        stroke(row, COLORS.border, 0.62, 1)
 
-        local rankBadge = Instance.new("TextLabel")
-        rankBadge.Size = UDim2.new(0, 26, 0, 22)
-        rankBadge.Position = UDim2.new(0, 8, 0.5, -11)
-        rankBadge.BackgroundColor3 = idx == 1 and Theme.Accent or Theme.Card
-        rankBadge.Font = Enum.Font.GothamBold
-        rankBadge.TextSize = 11
-        rankBadge.TextColor3 = Color3.new(1, 1, 1)
-        rankBadge.Text = "#" .. idx
-        rankBadge.Parent = row
-        makeCorner(rankBadge, 6)
+        local rankBadge = make("TextLabel", {
+            Size = UDim2.fromOffset(30, 26),
+            Position = UDim2.new(0, 10, 0.5, -13),
+            BackgroundColor3 = idx == 1 and COLORS.purple or COLORS.panel3,
+            BorderSizePixel = 0,
+            Font = Enum.Font.GothamBold,
+            TextSize = 11,
+            TextColor3 = COLORS.white,
+            Text = "#" .. idx,
+        }, row)
+        corner(rankBadge, 7)
 
-        local nameLbl = Instance.new("TextLabel")
-        nameLbl.Size = UDim2.new(1, -165, 1, 0)
-        nameLbl.Position = UDim2.new(0, 42, 0, 0)
-        nameLbl.BackgroundTransparency = 1
-        nameLbl.Font = Enum.Font.GothamSemibold
-        nameLbl.TextSize = 12
-        nameLbl.TextColor3 = item.Enabled and Theme.Text or Theme.Muted
-        nameLbl.TextXAlignment = Enum.TextXAlignment.Left
-        nameLbl.Text = item.Name
-        nameLbl.Parent = row
+        local nameLbl = label(row, item.Name, 13, item.Enabled and COLORS.white or COLORS.muted, Enum.Font.GothamMedium)
+        nameLbl.Position = UDim2.fromOffset(48, 0)
+        nameLbl.Size = UDim2.new(1, -206, 1, 0)
+        nameLbl.TextWrapped = false
+        nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
 
-        local upBtn = Instance.new("TextButton")
-        upBtn.Size = UDim2.new(0, 26, 0, 24)
-        upBtn.Position = UDim2.new(1, -118, 0.5, -12)
-        upBtn.BackgroundColor3 = Theme.Card
-        upBtn.Font = Enum.Font.GothamBold
-        upBtn.TextSize = 11
-        upBtn.TextColor3 = idx > 1 and Theme.Text or Theme.Muted
-        upBtn.Text = "▲"
-        upBtn.Parent = row
-        makeCorner(upBtn, 6)
+        local upBtn = make("TextButton", {
+            AnchorPoint = Vector2.new(1, 0.5),
+            Position = UDim2.new(1, -122, 0.5, 0),
+            Size = UDim2.fromOffset(28, 28),
+            BackgroundColor3 = COLORS.panel3,
+            BorderSizePixel = 0,
+            Font = Enum.Font.GothamBold,
+            TextSize = 11,
+            TextColor3 = idx > 1 and COLORS.white or COLORS.muted,
+            Text = "▲",
+        }, row)
+        corner(upBtn, 7)
 
-        local downBtn = Instance.new("TextButton")
-        downBtn.Size = UDim2.new(0, 26, 0, 24)
-        downBtn.Position = UDim2.new(1, -88, 0.5, -12)
-        downBtn.BackgroundColor3 = Theme.Card
-        downBtn.Font = Enum.Font.GothamBold
-        downBtn.TextSize = 11
-        downBtn.TextColor3 = idx < #listTable and Theme.Text or Theme.Muted
-        downBtn.Text = "▼"
-        downBtn.Parent = row
-        makeCorner(downBtn, 6)
+        local downBtn = make("TextButton", {
+            AnchorPoint = Vector2.new(1, 0.5),
+            Position = UDim2.new(1, -90, 0.5, 0),
+            Size = UDim2.fromOffset(28, 28),
+            BackgroundColor3 = COLORS.panel3,
+            BorderSizePixel = 0,
+            Font = Enum.Font.GothamBold,
+            TextSize = 11,
+            TextColor3 = idx < #listTable and COLORS.white or COLORS.muted,
+            Text = "▼",
+        }, row)
+        corner(downBtn, 7)
 
-        local togBtn = Instance.new("TextButton")
-        togBtn.Size = UDim2.new(0, 46, 0, 22)
-        togBtn.Position = UDim2.new(1, -56, 0.5, -11)
-        togBtn.BackgroundColor3 = item.Enabled and Theme.Success or Color3.fromRGB(55, 62, 80)
-        togBtn.Font = Enum.Font.GothamBold
-        togBtn.TextSize = 10
-        togBtn.TextColor3 = item.Enabled and Color3.new(0, 0, 0) or Theme.SubText
-        togBtn.Text = item.Enabled and "ON" or "OFF"
-        togBtn.Parent = row
-        makeCorner(togBtn, 11)
+        local togBtn = make("TextButton", {
+            AnchorPoint = Vector2.new(1, 0.5),
+            Position = UDim2.new(1, -12, 0.5, 0),
+            Size = UDim2.fromOffset(68, 30),
+            BackgroundColor3 = item.Enabled and COLORS.purple or COLORS.panel3,
+            BorderSizePixel = 0,
+            Font = Enum.Font.GothamBold,
+            TextSize = 11,
+            TextColor3 = COLORS.white,
+            Text = item.Enabled and "ON" or "OFF",
+        }, row)
+        corner(togBtn, 15)
 
         upBtn.MouseButton1Click:Connect(function()
             if idx > 1 then
@@ -2715,7 +2664,193 @@ renderPriorityList(ActivityPrioList, Config.ActivityPriorities)
 renderPriorityList(RaidPrioList, Config.RaidPriorities)
 renderPriorityList(TargetPrioList, Config.TargetPriorities)
 
---// TAB 5: GAMEMODES
+--// 3. RAID MANAGER
+local RaidJoinSec = createSection(TabRaids, "Auto Join Raid (ระบบออโต้จอยทุก Raid)", "รองรับ Jujutsu Raid (StationKey), Ninja Village Raid และ Solo City Raid")
+createToggle(RaidJoinSec, "Auto Join Jujutsu Raid", "เข้าร่วมห้อง Jujutsu High ทันทีที่มีคนเปิด (Creator_Pays_Only = ฟรี)", function() return Config.AutoJoinJujutsuRaid end, function(v) Config.AutoJoinJujutsuRaid = v end)
+createToggle(RaidJoinSec, "Auto Join All Enabled Raids", "เข้าร่วมทุก Raid ด้านล่างที่เปิดใช้งานอยู่", function() return Config.AutoJoinAllRaids end, function(v) Config.AutoJoinAllRaids = v end)
+createToggle(RaidJoinSec, "Auto Join Open Rooms", "สแกนห้อง Queue ใน ReplicatedStorage.Gamemodes.Raid.Rooms", function() return Config.AutoJoinOpenRooms end, function(v) Config.AutoJoinOpenRooms = v end)
+createToggle(RaidJoinSec, "Auto Create Room (ใช้ Key สร้างห้องเอง)", "สร้างห้องอัตโนมัติหากไม่มีห้องเปิดอยู่และมีกุญแจ (StationKey/RaidKey/SoloKey)", function() return Config.AutoCreateRaid end, function(v) Config.AutoCreateRaid = v end)
+
+local RaidSelectSec = createSection(TabRaids, "Enable / Disable Specific Raids (เลือกเปิดปิดราย Raid)", "เลือกว่าต้องการให้ออโต้จอย Raid ไหนบ้าง")
+local seenRaidIds = {}
+for _, rId in ipairs({"Jujutsu High", "Ninja Village", "Solo City"}) do
+    local info = RaidCatalog[rId]
+    if info then
+        seenRaidIds[rId] = true
+        createToggle(RaidSelectSec, info.Display .. " (" .. rId .. ")", "Key: " .. (info.KeyName or "None") .. (info.CreatorPaysOnly and " | Join Free" or ""), function() return Config.RaidEnabled[rId] == true end, function(v) Config.RaidEnabled[rId] = v end)
+    end
+end
+for rId, info in pairs(RaidCatalog) do
+    if not seenRaidIds[rId] then
+        createToggle(RaidSelectSec, (info.Display or rId) .. " (" .. rId .. ")", "Key: " .. (info.KeyName or "None") .. (info.CreatorPaysOnly and " | Join Free" or ""), function() return Config.RaidEnabled[rId] == true end, function(v) Config.RaidEnabled[rId] = v end)
+    end
+end
+
+local RaidFarmSec = createSection(TabRaids, "Auto Farm Inside Raid (ระบบฟาร์มและตีมอนใน Raid)", "ทำงานทันทีเมื่อเข้าสู่โหมด Raid")
+createToggle(RaidFarmSec, "Auto Farm Raid Enemies", "วาปตีมอนทุก Room (Room1 -> Room2 -> Room3) จนจบ Raid", function() return Config.AutoFarmRaid end, function(v) Config.AutoFarmRaid = v end)
+createToggle(RaidFarmSec, "Bypass Raid Barriers", "ปิดการชนของบาเรีย Raid อัตโนมัติ ไม่ติดกำแพงระหว่างห้อง", function() return Config.RaidBarrierBypass end, function(v) Config.RaidBarrierBypass = v applyRaidBarrierBypass(v) end)
+createToggle(RaidFarmSec, "Prioritize Raid Boss (ตีบอสก่อนเมื่อบาเรียแตก)", "โฟกัสบอส (Mazorage / Madare / SoloCityBoss) ทันทีที่ปลดล็อก", function() return Config.RaidPrioritizeBoss end, function(v) Config.RaidPrioritizeBoss = v end)
+
+local RaidActionSec = createSection(TabRaids, "Manual Raid Actions & Live Rooms", "ดูห้องที่เปิดอยู่ตอนนี้หรือกดเข้า-ออกด้วยตัวเอง")
+local LiveRoomsCard = make("Frame", {
+    Size = UDim2.new(1, 0, 0, 52),
+    AutomaticSize = Enum.AutomaticSize.Y,
+    BackgroundColor3 = COLORS.panel2,
+    BorderSizePixel = 0,
+}, RaidActionSec)
+corner(LiveRoomsCard, 10)
+stroke(LiveRoomsCard, COLORS.border, 0.55, 1)
+padding(LiveRoomsCard, 10, 10, 14, 14)
+
+local LiveRoomsLbl = label(LiveRoomsCard, "Scanning active Raid rooms...", 11, COLORS.muted, Enum.Font.Gotham)
+LiveRoomsLbl.Size = UDim2.new(1, 0, 0, 32)
+LiveRoomsLbl.AutomaticSize = Enum.AutomaticSize.Y
+
+createButton(RaidActionSec, "⚡ Scan & Join Jujutsu Raid Now", COLORS.purple, function()
+    local rm = findOpenRaidRoom("Jujutsu High")
+    if rm then
+        fireBridge("Gamemodes", "Raid", "Join", rm.Name)
+        notify("Jujutsu Raid", "Joining room by " .. tostring(rm:GetAttribute("OwnerName")), COLORS.green)
+    else
+        notify("Jujutsu Raid", "No open Jujutsu Raid queue rooms right now", COLORS.yellow)
+    end
+end)
+createButton(RaidActionSec, "🔑 Create Jujutsu Raid Room (1x Station Key)", COLORS.purple2, function()
+    fireBridge("Gamemodes", "Raid", "Create", "Jujutsu High")
+    notify("Jujutsu Raid", "Sent Create Jujutsu Raid request", COLORS.purpleSoft)
+end)
+createButton(RaidActionSec, "🚪 Leave Current Raid", COLORS.red, function()
+    fireBridge("Gamemodes", "Raid", "Leave")
+end)
+
+--// 4. WORLD MANAGER
+local WorldFarmSec = createSection(TabWorlds, "All Worlds Auto Farm (ระบบวาปตีมอนทุก World)", "รองรับครบทั้ง 9 World หลัก + Infinite Castle + Lobby")
+createToggle(WorldFarmSec, "Enable World Auto Farm", "วาปตีมอนตาม World และรายชื่อมอนสเตอร์ที่เลือกไว้", function() return Config.AutoFarmWorld end, function(v) Config.AutoFarmWorld = v end)
+createToggle(WorldFarmSec, "Auto Use Current World (ฟาร์มแมพที่ยืนอยู่)", "ไม่ต้องสลับ World อัตโนมัติ ฟาร์มเฉพาะแมพที่อยู่ตอนนี้", function() return Config.AutoUseCurrentWorld end, function(v) Config.AutoUseCurrentWorld = v end)
+createToggle(WorldFarmSec, "Auto Teleport to Selected World", "วาปไปยัง World ที่เลือกให้อัตโนมัติเมื่ออยู่นอกโหมด", function() return Config.AutoWorldTeleport end, function(v) Config.AutoWorldTeleport = v end)
+createToggle(WorldFarmSec, "Auto Buy/Unlock Selected World", "ซื้อปลดล็อก World อัตโนมัติถ้าเงินพอ", function() return Config.AutoBuyNextWorld end, function(v) Config.AutoBuyNextWorld = v end)
+createToggle(WorldFarmSec, "Farm All Mobs in World (ตีมอนทุกตัวในแมพ)", "หากปิด สามารถติ๊กเลือกมอนสเตอร์เฉพาะตัวด้านล่างได้", function() return Config.FarmAllMobsInWorld end, function(v) Config.FarmAllMobsInWorld = v end)
+
+local MobChecklistSec = createSection(TabWorlds, "World & Monster Selector (เลือก World และมอนสเตอร์)", "เลือก World แล้วติ๊กเปิด-ปิดมอนสเตอร์ที่ต้องการฟาร์มได้เลย")
+
+local MobBulkToolbar = make("Frame", {
+    Size = UDim2.new(1, 0, 0, 44),
+    BackgroundColor3 = COLORS.panel2,
+    BorderSizePixel = 0,
+    LayoutOrder = 2,
+}, MobChecklistSec)
+corner(MobBulkToolbar, 10)
+stroke(MobBulkToolbar, COLORS.border, 0.62, 1)
+
+local mobBulkLbl = label(MobBulkToolbar, "SELECTED WORLD MOBS", 11, COLORS.purpleSoft, Enum.Font.GothamBold)
+mobBulkLbl.Position = UDim2.fromOffset(14, 0)
+mobBulkLbl.Size = UDim2.new(1, -184, 1, 0)
+
+local mobAllOnBtn = make("TextButton", {
+    AnchorPoint = Vector2.new(1, 0.5),
+    Position = UDim2.new(1, -94, 0.5, 0),
+    Size = UDim2.fromOffset(78, 28),
+    Text = "ALL ON",
+    TextColor3 = COLORS.white,
+    TextSize = 10,
+    Font = Enum.Font.GothamBold,
+    BackgroundColor3 = COLORS.purple2,
+    BorderSizePixel = 0,
+}, MobBulkToolbar)
+corner(mobAllOnBtn, 8)
+
+local mobAllOffBtn = make("TextButton", {
+    AnchorPoint = Vector2.new(1, 0.5),
+    Position = UDim2.new(1, -10, 0.5, 0),
+    Size = UDim2.fromOffset(78, 28),
+    Text = "ALL OFF",
+    TextColor3 = COLORS.white,
+    TextSize = 10,
+    Font = Enum.Font.GothamBold,
+    BackgroundColor3 = COLORS.panel3,
+    BorderSizePixel = 0,
+}, MobBulkToolbar)
+corner(mobAllOffBtn, 8)
+
+local MobChecklistContainer = make("Frame", {
+    Size = UDim2.new(1, 0, 0, 0),
+    AutomaticSize = Enum.AutomaticSize.Y,
+    BackgroundTransparency = 1,
+    LayoutOrder = 5,
+}, MobChecklistSec)
+make("UIListLayout", {Padding = UDim.new(0, 6)}, MobChecklistContainer)
+
+local function rebuildMobChecklist(worldName)
+    for _, ch in ipairs(MobChecklistContainer:GetChildren()) do
+        if not ch:IsA("UIListLayout") then ch:Destroy() end
+    end
+    local wd = WorldData[worldName]
+    if not wd then return end
+    if not Config.SelectedMobs[worldName] then Config.SelectedMobs[worldName] = {} end
+
+    for _, mob in ipairs(wd.Enemies) do
+        createToggle(MobChecklistContainer, mob.Name, "Internal ID: " .. mob.Id, function()
+            return Config.SelectedMobs[worldName][mob.Id] == true
+        end, function(v)
+            Config.SelectedMobs[worldName][mob.Id] = v
+        end)
+    end
+end
+
+mobAllOnBtn.MouseButton1Click:Connect(function()
+    local wd = WorldData[Config.SelectedWorld]
+    if wd then
+        Config.SelectedMobs[Config.SelectedWorld] = Config.SelectedMobs[Config.SelectedWorld] or {}
+        for _, mob in ipairs(wd.Enemies) do
+            Config.SelectedMobs[Config.SelectedWorld][mob.Id] = true
+        end
+        rebuildMobChecklist(Config.SelectedWorld)
+    end
+end)
+
+mobAllOffBtn.MouseButton1Click:Connect(function()
+    local wd = WorldData[Config.SelectedWorld]
+    if wd then
+        Config.SelectedMobs[Config.SelectedWorld] = Config.SelectedMobs[Config.SelectedWorld] or {}
+        for _, mob in ipairs(wd.Enemies) do
+            Config.SelectedMobs[Config.SelectedWorld][mob.Id] = false
+        end
+        rebuildMobChecklist(Config.SelectedWorld)
+    end
+end)
+
+local worldDrop = createDropdown(MobChecklistSec, "Select Target World", WorldOrder, function() return Config.SelectedWorld end, function(v)
+    Config.SelectedWorld = v
+end, function(newWorld)
+    rebuildMobChecklist(newWorld)
+end)
+worldDrop.LayoutOrder = 1
+rebuildMobChecklist(Config.SelectedWorld)
+
+--// 5. QUEST MANAGER
+local WorldQuestSec = createSection(TabQuests, "Auto Quest System (รับ-ส่งเควสอัตโนมัติทุก World)", "รับเควสเนื้อเรื่องหลัก เควสลับ Secret Boss และเควสพิเศษ")
+createToggle(WorldQuestSec, "Auto Storyline Quests (เควสหลักทุก World)", "รับและส่งเควสประจำ World อัตโนมัติ", function() return Config.AutoQuestWorld end, function(v) Config.AutoQuestWorld = v end)
+createToggle(WorldQuestSec, "Prioritize Active Quest Target", "ตีมอนตามเควสที่กำลังทำอยู่เป็นอันดับแรก", function() return Config.PrioritizeQuestMob end, function(v) Config.PrioritizeQuestMob = v end)
+createToggle(WorldQuestSec, "Auto Secret Boss Missions", "รับและส่งเควส Secret Boss ประจำทุก World", function() return Config.AutoQuestSecret end, function(v) Config.AutoQuestSecret = v end)
+createToggle(WorldQuestSec, "Auto Special Quests (Kenjaku / Rayleigh Haki)", "รับและส่งเควส Eternal Prison และ Haki Quest อัตโนมัติ", function() return Config.AutoQuestSpecial end, function(v) Config.AutoQuestSpecial = v end)
+
+--// 6. MOVEMENT & COMBAT
+local CombatSec = createSection(TabCombatMove, "Shadow Combat Automation (ระบบสั่ง Shadow สู้)", "ควบคุมการโจมตี การคลิก และการดึง Shadow กลับ")
+createToggle(CombatSec, "Auto Attack Shadows (สั่ง Shadow ตีอัตโนมัติ)", "ส่งคำสั่ง Attack_All + Attack อัตโนมัติ", function() return Config.AutoAttackShadows end, function(v) Config.AutoAttackShadows = v end)
+createToggle(CombatSec, "Auto Click (คลิกโจมตีความเร็วสูง)", "ยิง Remote Click ช่วยเพิ่ม DPS ตลอดเวลา", function() return Config.AutoClick end, function(v) Config.AutoClick = v end)
+createToggle(CombatSec, "Do_Damage Boost (เร่งดาเมจ Shadow)", "ยิง Shadow Do_Damage ต่อเนื่อง", function() return Config.UseDoDamageBoost end, function(v) Config.UseDoDamageBoost = v end)
+createToggle(CombatSec, "Auto Retreat Stuck Shadows", "ดึง Shadow กลับอัตโนมัติเมื่อมอนตายหรือหลุดระยะ", function() return Config.AutoRetreatStuck end, function(v) Config.AutoRetreatStuck = v end)
+
+local MoveSec = createSection(TabCombatMove, "Movement & Warp Settings (ตั้งค่าการวาปตีมอน)", "ปรับรูปแบบการวาป ระยะห่างจากมอนสเตอร์ และระบบป้องกัน")
+createDropdown(MoveSec, "Warp Mode", {"Instant", "Tween"}, function() return Config.MoveMode end, function(v) Config.MoveMode = v end)
+createStepper(MoveSec, "Tween Speed", 60, 600, 20, function() return Config.TweenSpeed end, function(v) Config.TweenSpeed = v end)
+createStepper(MoveSec, "Attack Offset Z (Distance Behind)", -15, 25, 1, function() return Config.AttackOffsetZ end, function(v) Config.AttackOffsetZ = v end)
+createStepper(MoveSec, "Attack Offset Y (Height)", -10, 25, 1, function() return Config.AttackOffsetY end, function(v) Config.AttackOffsetY = v end)
+createStepper(MoveSec, "Loop Delay (Seconds)", 0.05, 1.0, 0.05, function() return Config.AttackDelay end, function(v) Config.AttackDelay = v end, "s")
+createToggle(MoveSec, "NoClip While Farming", "เดินทะลุสิ่งกีดขวางขณะฟาร์ม", function() return Config.NoClip end, function(v) Config.NoClip = v end)
+createToggle(MoveSec, "Anti-Void Protection", "ดึงตัวกลับ Spawn หากตกแมพ", function() return Config.AntiVoid end, function(v) Config.AntiVoid = v end)
+
+--// 7. GAMEMODES
 local BossSec = createSection(TabGamemodes, "Global Boss / Heian Boss / Demon King", "ล่าบอสโลกทุก World, บอส SokonaHeian และ Infinite Castle")
 createToggle(BossSec, "Auto Farm Global Boss (ทุก World ที่ปลดล็อก)", "เมื่อ Global Boss เกิดจะวาปไปตีให้อัตโนมัติ", function() return Config.AutoFarmGlobalBoss end, function(v) Config.AutoFarmGlobalBoss = v end)
 createToggle(BossSec, "Auto Summon Heian Boss (ใช้ HeianKey)", "ซัมมอนบอส Heian Sokona ที่ Jujutsu High อัตโนมัติ", function() return Config.AutoSummonHeianBoss end, function(v) Config.AutoSummonHeianBoss = v end)
@@ -2740,15 +2875,9 @@ createToggle(DefSec, "Auto Join Invasion", "เข้าร่วม Invasion �
 createToggle(DefSec, "Auto Farm Inside Invasion", "วาปตีมอนบุกฐานอัตโนมัติ", function() return Config.AutoFarmDefense end, function(v) Config.AutoFarmDefense = v end)
 createToggle(DefSec, "Auto Skip Wave (ทุกโหมด)", "กดข้ามช่วงรอ Wave ใน Raid / Trial / Tower / Invasion", function() return Config.AutoSkipDefenseWave end, function(v) Config.AutoSkipDefenseWave = v end)
 
---// TAB 6: AUTO & QOL
-local CombatSec = createSection(TabQoL, "Combat & Drops Automation", "ระบบช่วยสู้และเก็บไอเทมทั้งหมด")
-createToggle(CombatSec, "Auto Attack Shadows (สั่ง Shadow ตีอัตโนมัติ)", "ส่งคำสั่ง Attack_All + Attack อัตโนมัติ", function() return Config.AutoAttackShadows end, function(v) Config.AutoAttackShadows = v end)
-createToggle(CombatSec, "Auto Click (คลิกโจมตีความเร็วสูง)", "ยิง Remote Click ช่วยเพิ่ม DPS ตลอดเวลา", function() return Config.AutoClick end, function(v) Config.AutoClick = v end)
-createToggle(CombatSec, "Do_Damage Boost (เร่งดาเมจ Shadow)", "ยิง Shadow Do_Damage ต่อเนื่อง", function() return Config.UseDoDamageBoost end, function(v) Config.UseDoDamageBoost = v end)
-createToggle(CombatSec, "Auto Retreat Stuck Shadows", "ดึง Shadow กลับอัตโนมัติเมื่อมอนตายหรือหลุดระยะ", function() return Config.AutoRetreatStuck end, function(v) Config.AutoRetreatStuck = v end)
-createToggle(CombatSec, "Auto Collect All Drops (เก็บของอัตโนมัติ)", "เก็บ Coins, Shards, Keys, Relics ทันทีที่เกิด", function() return Config.AutoCollectDrops end, function(v) Config.AutoCollectDrops = v end)
-
-local ClaimSec = createSection(TabQoL, "Auto Claim Rewards (รับของรางวัลอัตโนมัติ)", "รับรางวัลรายวัน เลเวล จดหมาย กล่อง และ Achievement")
+--// 8. QOL MANAGER
+local ClaimSec = createSection(TabQoL, "Drops & Auto Claim Rewards (เก็บของและรับรางวัลอัตโนมัติ)", "เก็บของตก รางวัลรายวัน เลเวล จดหมาย กล่อง และ Achievement")
+createToggle(ClaimSec, "Auto Collect All Drops (เก็บของอัตโนมัติ)", "เก็บ Coins, Shards, Keys, Relics ทันทีที่เกิด", function() return Config.AutoCollectDrops end, function(v) Config.AutoCollectDrops = v end)
 createToggle(ClaimSec, "Auto Claim Daily Rewards", "รับของรางวัลล็อกอินรายวันอัตโนมัติ", function() return Config.AutoClaimDaily end, function(v) Config.AutoClaimDaily = v end)
 createToggle(ClaimSec, "Auto Claim Level Rewards", "รับของรางวัลเลเวลอัพอัตโนมัติ", function() return Config.AutoClaimLevel end, function(v) Config.AutoClaimLevel = v end)
 createToggle(ClaimSec, "Auto Claim Tower Pass", "รับรางวัล Tower Pass ตาม Wave สูงสุด", function() return Config.AutoClaimTowerPass end, function(v) Config.AutoClaimTowerPass = v end)
@@ -2757,12 +2886,12 @@ createToggle(ClaimSec, "Auto Claim All Mail", "กดรับของใน Ma
 createToggle(ClaimSec, "Auto Delete Claimed Mail", "ลบจดหมายที่รับของแล้วอัตโนมัติ", function() return Config.AutoDeleteMail end, function(v) Config.AutoDeleteMail = v end)
 createToggle(ClaimSec, "Auto Collect Crates (Daily & Group)", "เก็บกล่องสุ่มฟรี Daily และ Group Crate", function() return Config.AutoCollectCrates end, function(v) Config.AutoCollectCrates = v end)
 createToggle(ClaimSec, "Auto Verify Bonuses", "กด Verify All เพื่อรับบัฟ Verify อัตโนมัติ", function() return Config.AutoVerify end, function(v) Config.AutoVerify = v end)
-createButton(ClaimSec, "🎁 Redeem All Known Promo Codes", Theme.Accent, function()
+createButton(ClaimSec, "🎁 Redeem All Known Promo Codes", COLORS.purple, function()
     for _, code in ipairs(KnownCodes) do
         fireBridge("General", "Codes", "Redeem", code)
         task.wait(0.08)
     end
-    notify("Codes", "Attempted to redeem " .. #KnownCodes .. " codes!", Theme.Success)
+    notify("Codes", "Attempted to redeem " .. #KnownCodes .. " codes!", COLORS.green)
 end)
 
 local PotionSec = createSection(TabQoL, "Auto Use Potions (กดน้ำยาบัฟอัตโนมัติ)", "กดใช้น้ำยาอัตโนมัติเมื่อหมดเวลา")
@@ -2772,27 +2901,15 @@ createToggle(PotionSec, "Use Damage Potion", "ใช้ Damage Potion (1.5x Dama
 createToggle(PotionSec, "Use Luck Potion", "ใช้ Luck Potion (+1 Luck)", function() return Config.PotionList.LuckPotion end, function(v) Config.PotionList.LuckPotion = v end)
 createToggle(PotionSec, "Use Exp Potion", "ใช้ Exp Potion (1.5x Exp)", function() return Config.PotionList.ExpPotion end, function(v) Config.PotionList.ExpPotion = v end)
 
-local RankSec = createSection(TabQoL, "Auto Rank Up & Upgrades (อัปเกรดแรงค์และระยะโจมตี)", "อัปแรงค์อัตโนมัติเมื่อทรัพยากรเพียงพอ")
+--// 9. RANK & MERCHANT
+local RankSec = createSection(TabRankMerch, "Auto Rank Up & Range Upgrade (อัปเกรดแรงค์และระยะโจมตี)", "อัปแรงค์อัตโนมัติเมื่อทรัพยากรเพียงพอ")
 createToggle(RankSec, "Auto Ninja Ranks (Ninja Village)", "อัปเกรด Ninja Rank อัตโนมัติ", function() return Config.AutoRankUpNinja end, function(v) Config.AutoRankUpNinja = v end)
 createToggle(RankSec, "Auto Ghoul Ranks (Tokyo City)", "อัปเกรด Ghoul Rank ด้วย RC Cells อัตโนมัติ", function() return Config.AutoRankUpGhoul end, function(v) Config.AutoRankUpGhoul = v end)
 createToggle(RankSec, "Auto Exorcism Grade (Jujutsu High)", "เลื่อนขั้น Exorcism Grade อัตโนมัติ", function() return Config.AutoRankUpExorcism end, function(v) Config.AutoRankUpExorcism = v end)
 createToggle(RankSec, "Auto Hunter License (Hunter Island)", "เลื่อนขั้น Hunter License อัตโนมัติ", function() return Config.AutoRankUpHunter end, function(v) Config.AutoRankUpHunter = v end)
 createToggle(RankSec, "Auto Upgrade Attack Range", "อัปเกรดระยะ Auto Attack ด้วย Red Shard", function() return Config.AutoUpgradeRange end, function(v) Config.AutoUpgradeRange = v end)
-createToggle(RankSec, "Auto Toggle Haki", "เปิดใช้ Haki อัตโนมัติเมื่อปลดล็อกแล้ว", function() return Config.AutoToggleHaki end, function(v) Config.AutoToggleHaki = v end)
-createToggle(RankSec, "Auto Use Mount", "ขี่พาหนะอัตโนมัติขณะเดินใน World", function() return Config.AutoUseMount end, function(v) Config.AutoUseMount = v end)
 
-local TeamStarSec = createSection(TabQoL, "Auto Summon & Auto Best Team", "สุ่มกาชา Star และจัดทีม Shadow ที่ดีที่สุดอัตโนมัติ")
-createToggle(TeamStarSec, "Auto Summon Star (Multi)", "สุ่ม Star Multi อัตโนมัติ", function() return Config.AutoSummonStar end, function(v) Config.AutoSummonStar = v end)
-createToggle(TeamStarSec, "Summon Current World Star", "สุ่ม Star ของแมพที่ยืนอยู่ปัจจุบัน", function() return Config.StarUseCurrentWorld end, function(v) Config.StarUseCurrentWorld = v end)
-createDropdown(TeamStarSec, "Or Select Star World", {"Solo City", "Ninja Village", "Dragon World", "Marine Island", "Shinigami World", "Slayer Island", "Tokyo City", "Jujutsu High", "Hunter Island"}, function() return Config.StarWorld end, function(v) Config.StarWorld = v end)
-createToggle(TeamStarSec, "Auto Equip Best Team", "จัดทีม Shadow ที่ดีที่สุดตามค่าที่เลือกทุกๆ ช่วงเวลา", function() return Config.AutoEquipBest end, function(v) Config.AutoEquipBest = v end)
-createDropdown(TeamStarSec, "Best Team Stat Priority", {"Damage", "Coins", "Exp", "Luck", "Drop"}, function() return Config.AutoBestStat end, function(v) Config.AutoBestStat = v end)
-createButton(TeamStarSec, "⚔️ Equip Best Team Now", Theme.AccentCyan, function()
-    fireBridge("General", "AutoBest", "Equip", Config.AutoBestStat or "Damage")
-    notify("Auto Best", "Equipped best team for " .. (Config.AutoBestStat or "Damage"), Theme.Success)
-end)
-
-local MerchSec = createSection(TabQoL, "Auto Merchant & Slayer Merchant", "ซื้อไอเทมจากร้านค้าอัตโนมัติ")
+local MerchSec = createSection(TabRankMerch, "Auto Merchant & Slayer Merchant", "ซื้อไอเทมจากร้านค้าอัตโนมัติ")
 createToggle(MerchSec, "Auto Buy Lobby Merchant", "ซื้อของจาก Merchant (Slot ที่เปิดไว้ด้านล่าง)", function() return Config.AutoBuyMerchant end, function(v) Config.AutoBuyMerchant = v end)
 local MerchantNames = {
     Slot1 = "Coins Potion (500)", Slot2 = "Damage Potion (500)", Slot3 = "Exp Potion (500)",
@@ -2805,47 +2922,54 @@ for i = 1, 9 do
 end
 createToggle(MerchSec, "Auto Buy Slayer Merchant", "ซื้อไอเทมจาก Slayer Merchant (InfiniteShard)", function() return Config.AutoBuySlayerMerchant end, function(v) Config.AutoBuySlayerMerchant = v end)
 
---// TAB 7: TELEPORT
+--// 10. CHARACTER MANAGER
+local TeamStarSec = createSection(TabCharacter, "Auto Summon & Auto Best Team", "สุ่มกาชา Star และจัดทีม Shadow ที่ดีที่สุดอัตโนมัติ")
+createToggle(TeamStarSec, "Auto Summon Star (Multi)", "สุ่ม Star Multi อัตโนมัติ", function() return Config.AutoSummonStar end, function(v) Config.AutoSummonStar = v end)
+createToggle(TeamStarSec, "Summon Current World Star", "สุ่ม Star ของแมพที่ยืนอยู่ปัจจุบัน", function() return Config.StarUseCurrentWorld end, function(v) Config.StarUseCurrentWorld = v end)
+createDropdown(TeamStarSec, "Or Select Star World", {"Solo City", "Ninja Village", "Dragon World", "Marine Island", "Shinigami World", "Slayer Island", "Tokyo City", "Jujutsu High", "Hunter Island"}, function() return Config.StarWorld end, function(v) Config.StarWorld = v end)
+createToggle(TeamStarSec, "Auto Equip Best Team", "จัดทีม Shadow ที่ดีที่สุดตามค่าที่เลือกทุกๆ ช่วงเวลา", function() return Config.AutoEquipBest end, function(v) Config.AutoEquipBest = v end)
+createDropdown(TeamStarSec, "Best Team Stat Priority", {"Damage", "Coins", "Exp", "Luck", "Drop"}, function() return Config.AutoBestStat end, function(v) Config.AutoBestStat = v end)
+createButton(TeamStarSec, "⚔️ Equip Best Team Now", COLORS.purple, function()
+    fireBridge("General", "AutoBest", "Equip", Config.AutoBestStat or "Damage")
+    notify("Auto Best", "Equipped best team for " .. (Config.AutoBestStat or "Damage"), COLORS.green)
+end)
+
+local BuffSec = createSection(TabCharacter, "Character Buffs & Mount", "เปิดใช้ Haki และพาหนะอัตโนมัติ")
+createToggle(BuffSec, "Auto Toggle Haki", "เปิดใช้ Haki อัตโนมัติเมื่อปลดล็อกแล้ว", function() return Config.AutoToggleHaki end, function(v) Config.AutoToggleHaki = v end)
+createToggle(BuffSec, "Auto Use Mount", "ขี่พาหนะอัตโนมัติขณะเดินใน World", function() return Config.AutoUseMount end, function(v) Config.AutoUseMount = v end)
+
+--// 11. TELEPORT
 local TPWorldSec = createSection(TabTeleport, "Instant World Teleport (วาปไปทุก World)", "กดปุ่มเพื่อวาปไปยัง World ต่างๆ ทันที")
 for _, wName in ipairs(WorldOrder) do
     local wd = WorldData[wName]
     if wName ~= "Infinite Castle" then
-        createButton(TPWorldSec, "🌀 Teleport -> " .. wName .. "  (Price: " .. (wd.Price or "0") .. ")", Theme.Elevated, function()
+        createButton(TPWorldSec, "🌀 Teleport -> " .. wName .. "  (Price: " .. (wd and wd.Price or "0") .. ")", COLORS.panel2, function()
             fireBridge("General", "Portal", "Teleport", wName)
-            notify("Teleport", "Warping to " .. wName, Theme.AccentCyan)
+            notify("Teleport", "Warping to " .. wName, COLORS.purpleSoft)
         end)
     else
-        createButton(TPWorldSec, "🏯 Enter Infinite Castle", Theme.Elevated, function()
+        createButton(TPWorldSec, "🏯 Enter Infinite Castle", COLORS.panel2, function()
             fireBridge("General", "InfiniteCastle", "Enter")
         end)
     end
 end
 
 local TPRemoteSec = createSection(TabTeleport, "Quick UI & Mode Shortcuts", "เปิดหน้าต่าง UI หรือเข้าโหมดต่างๆ แบบรวดเร็ว")
-createButton(TPRemoteSec, "⚔️ Open Jujutsu Raid Panel", Theme.Accent, function()
+createButton(TPRemoteSec, "⚔️ Open Jujutsu Raid Panel", COLORS.purple2, function()
     fireSelf("UserInterface", "Raid_Info", "Open", "Jujutsu High")
 end)
-createButton(TPRemoteSec, "🏯 Teleport to Time Trial Lobby", Theme.Elevated, function()
+createButton(TPRemoteSec, "🏯 Teleport to Time Trial Lobby", COLORS.panel2, function()
     fireBridge("Gamemodes", "Trial", "Enter")
 end)
-createButton(TPRemoteSec, "🛡️ Teleport to Invasion (Aizen)", Theme.Elevated, function()
+createButton(TPRemoteSec, "🛡️ Teleport to Invasion (Aizen)", COLORS.panel2, function()
     fireBridge("Gamemodes", "Defense", "Teleport")
 end)
-createButton(TPRemoteSec, "👹 Talk to Heian Boss (Kenjaku)", Theme.Elevated, function()
+createButton(TPRemoteSec, "👹 Talk to Heian Boss (Kenjaku)", COLORS.panel2, function()
     fireSelf("UserInterface", "Heian_Boss", "Talk")
 end)
 
---// TAB 8: SETTINGS
-local MoveSec = createSection(TabSettings, "Movement & Warp Settings (ตั้งค่าการวาปตีมอน)", "ปรับรูปแบบการวาปและระยะห่างจากมอนสเตอร์")
-createDropdown(MoveSec, "Warp Mode", {"Instant", "Tween"}, function() return Config.MoveMode end, function(v) Config.MoveMode = v end)
-createStepper(MoveSec, "Tween Speed", 60, 600, 20, function() return Config.TweenSpeed end, function(v) Config.TweenSpeed = v end)
-createStepper(MoveSec, "Attack Offset Z (Distance Behind)", -15, 25, 1, function() return Config.AttackOffsetZ end, function(v) Config.AttackOffsetZ = v end)
-createStepper(MoveSec, "Attack Offset Y (Height)", -10, 25, 1, function() return Config.AttackOffsetY end, function(v) Config.AttackOffsetY = v end)
-createStepper(MoveSec, "Loop Delay (Seconds)", 0.05, 1.0, 0.05, function() return Config.AttackDelay end, function(v) Config.AttackDelay = v end, "s")
-createToggle(MoveSec, "NoClip While Farming", "เดินทะลุสิ่งกีดขวางขณะฟาร์ม", function() return Config.NoClip end, function(v) Config.NoClip = v end)
-createToggle(MoveSec, "Anti-Void Protection", "ดึงตัวกลับ Spawn หากตกแมพ", function() return Config.AntiVoid end, function(v) Config.AntiVoid = v end)
-
-local PerfSec = createSection(TabSettings, "Anti-AFK & Performance (กันหลุด & เพิ่ม FPS)", "ช่วยให้เปิดบอทยาวๆ ได้ลื่นไหล")
+--// 12. PERFORMANCE
+local PerfSec = createSection(TabPerformance, "Anti-AFK & Performance (กันหลุด & เพิ่ม FPS)", "ช่วยให้เปิดบอทยาวๆ ได้ลื่นไหลและประหยัดทรัพยากร")
 createToggle(PerfSec, "Anti-AFK (ป้องกันการเตะ AFK)", "จำลองการคลิกเมื่อระบบตรวจพบ Idle", function() return Config.AntiAFK end, function(v) Config.AntiAFK = v end)
 createToggle(PerfSec, "FPS Booster (ลดเอฟเฟกต์/เงา)", "ปิด GlobalShadows และ Particle เพื่อลดอาการแลค", function() return Config.FPSBoost end, function(v) Config.FPSBoost = v applyFPSBoost(v) end)
 createToggle(PerfSec, "Hide Ultimates (ซ่อนสกิลอัลติ)", "ซ่อนเอฟเฟกต์อัลติของตัวเองและผู้เล่นอื่นเพื่อลดแลค", function() return Config.HideUltimates end, function(v)
@@ -2865,46 +2989,67 @@ createToggle(PerfSec, "Disable 3D Rendering (ประหยัด CPU/GPU ส�
     pcall(function() RunService:Set3dRenderingEnabled(not v) end)
 end)
 
-local ConfigSec = createSection(TabSettings, "Configuration & Keybinds (บันทึกการตั้งค่า)", "บันทึกการตั้งค่าทั้งหมดไว้ใช้ครั้งถัดไป")
-createDropdown(ConfigSec, "Toggle UI Keybind", {"RightShift", "LeftControl", "Insert", "F1", "F4", "RightControl"}, function() return Config.UIKeybind end, function(v)
+--// 13. SETTINGS
+local KeybindWinSec = createSection(TabSettings, "UI Keybind & Window Controls", "ตั้งค่าปุ่มซ่อน/แสดงหน้าต่างและรีเซ็ตขนาด")
+createDropdown(KeybindWinSec, "Toggle UI Keybind", {"RightShift", "LeftControl", "Insert", "F1", "F4", "RightControl"}, function() return Config.UIKeybind end, function(v)
     Config.UIKeybind = v
-    SideFooter.Text = "Toggle UI: " .. v
+    syncPauseVisuals()
 end)
-createButton(ConfigSec, "💾 Save Configuration", Theme.Success, function()
+createButton(KeybindWinSec, "↺ Reset Window Size & Position", COLORS.panel2, function()
+    minimized = false
+    maximized = false
+    normalSize = UDim2.fromOffset(initW, initH)
+    normalPos = UDim2.new(0.5, -math.floor(initW / 2), 0.5, -math.floor(initH / 2))
+    window.Size = normalSize
+    window.Position = normalPos
+    applyChromeVisibility()
+    notify("Window", "Reset window size and position", COLORS.purpleSoft)
+end)
+
+local ConfigSec = createSection(TabSettings, "Configuration (บันทึกการตั้งค่า)", "บันทึกการตั้งค่าทั้งหมดไว้ใช้ครั้งถัดไป")
+createButton(ConfigSec, "💾 Save Configuration", COLORS.green, function()
     local ok, err = saveConfig()
-    notify("Config", ok and "Saved settings successfully!" or ("Save failed: " .. tostring(err)), ok and Theme.Success or Theme.Danger)
+    notify("Config", ok and "Saved settings successfully!" or ("Save failed: " .. tostring(err)), ok and COLORS.green or COLORS.red)
 end)
-createButton(ConfigSec, "📂 Load Configuration", Theme.Accent, function()
+createButton(ConfigSec, "📂 Load Configuration", COLORS.purple2, function()
     local ok, err = loadConfig()
+    syncPauseVisuals()
     refreshAllUI()
     renderPriorityList(ActivityPrioList, Config.ActivityPriorities)
     renderPriorityList(RaidPrioList, Config.RaidPriorities)
     renderPriorityList(TargetPrioList, Config.TargetPriorities)
     rebuildMobChecklist(Config.SelectedWorld)
-    notify("Config", ok and "Loaded settings!" or ("Load failed: " .. tostring(err)), ok and Theme.Success or Theme.Danger)
+    applyFPSBoost(Config.FPSBoost)
+    applyRaidBarrierBypass(Config.RaidBarrierBypass)
+    notify("Config", ok and "Loaded settings!" or ("Load failed: " .. tostring(err)), ok and COLORS.green or COLORS.red)
 end)
-createButton(ConfigSec, "🔄 Reset to Default Settings", Theme.Warning, function()
+createButton(ConfigSec, "🔄 Reset to Default Settings", COLORS.red, function()
     Config = deepCopy(DefaultConfig)
     for _, wName in ipairs(WorldOrder) do
         Config.SelectedMobs[wName] = {}
-        for _, mob in ipairs(WorldData[wName].Enemies) do
-            Config.SelectedMobs[wName][mob.Id] = true
+        local wd = WorldData[wName]
+        if wd and wd.Enemies then
+            for _, mob in ipairs(wd.Enemies) do
+                Config.SelectedMobs[wName][mob.Id] = false
+            end
         end
     end
+    syncPauseVisuals()
     refreshAllUI()
     renderPriorityList(ActivityPrioList, Config.ActivityPriorities)
     renderPriorityList(RaidPrioList, Config.RaidPriorities)
     renderPriorityList(TargetPrioList, Config.TargetPriorities)
     rebuildMobChecklist(Config.SelectedWorld)
-    notify("Config", "Reset all settings to defaults", Theme.Warning)
+    applyFPSBoost(Config.FPSBoost)
+    applyRaidBarrierBypass(Config.RaidBarrierBypass)
+    notify("Config", "Reset all settings to defaults", COLORS.yellow)
 end)
 
 --// Live UI Telemetry Updater
 task.spawn(function()
     while Running do
         StatusPillText.Text = string.format("%s  •  %s", StatusState.ActiveActivity, StatusState.TargetName)
-        StatusDot.BackgroundColor3 = Config.MasterPaused and Theme.Warning or Theme.Success
-        MiniDot.BackgroundColor3 = Config.MasterPaused and Theme.Warning or Theme.Success
+        StatusDot.BackgroundColor3 = Config.MasterPaused and COLORS.yellow or COLORS.green
 
         local hbText = isHeianBossActive() and "ALIVE" or "Inactive"
         local dkText = isDemonKingActive() and "OPEN" or "Closed"
@@ -2920,7 +3065,6 @@ task.spawn(function()
             getInventoryCount("StationKey")
         )
 
-        -- Update Live Raid Rooms text
         local roomsFolder = getRaidRoomsFolder()
         if roomsFolder then
             local lines = {}
@@ -2943,4 +3087,5 @@ task.spawn(function()
 end)
 
 if Config.FPSBoost then applyFPSBoost(true) end
-notify("Absolute Hub v2.0", "Loaded! Press " .. (Config.UIKeybind or "RightShift") .. " to toggle UI.", Theme.AccentCyan)
+if Config.Disable3DRendering then pcall(function() RunService:Set3dRenderingEnabled(false) end) end
+notify("Absolute Hub v2.0", "Loaded! Press " .. (Config.UIKeybind or "RightShift") .. " to toggle UI.", COLORS.purpleSoft)
